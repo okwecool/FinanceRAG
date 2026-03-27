@@ -1,0 +1,2 @@
+"""FinanceRAG MVP package."""
+

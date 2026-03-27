@@ -1,0 +1,91 @@
+﻿from __future__ import annotations
+
+import os
+from dataclasses import dataclass
+from pathlib import Path
+
+
+def _load_dotenv(dotenv_path: Path) -> None:
+    if not dotenv_path.exists() or dotenv_path.is_dir():
+        return
+
+    for raw_line in dotenv_path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.lstrip("\ufeff").strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+
+        key, value = line.split("=", 1)
+        os.environ.setdefault(
+            key.lstrip("\ufeff").strip(),
+            value.strip().strip('"').strip("'"),
+        )
+
+
+@dataclass(slots=True)
+class Settings:
+    project_root: Path
+    pdf_root: Path
+    index_dir: Path
+    dashscope_api_key: str | None
+    dashscope_base_url: str
+    embedding_backend: str
+    embedding_model: str
+    embedding_device: str
+    generation_model: str
+    top_k: int
+    chunk_size: int
+    chunk_overlap: int
+    embed_batch_size: int
+    context_char_limit: int
+    retrieval_mode: str
+    dense_candidate_k: int
+    hybrid_alpha: float
+    table_boost: float
+    title_boost: float
+    rerank_enabled: bool
+    rerank_model: str | None
+    rerank_device: str
+    rerank_candidate_k: int
+    rerank_batch_size: int
+    rerank_max_text_chars: int
+
+
+def load_settings() -> Settings:
+    project_root = Path(__file__).resolve().parents[2]
+    _load_dotenv(project_root / ".env")
+
+    pdf_root = Path(os.getenv("PDF_ROOT", project_root / "pdfs")).resolve()
+    index_dir = Path(os.getenv("INDEX_DIR", project_root / "artifacts" / "index")).resolve()
+    rerank_enabled = os.getenv("RERANK_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
+    rerank_model = os.getenv("RERANK_MODEL") or None
+
+    return Settings(
+        project_root=project_root,
+        pdf_root=pdf_root,
+        index_dir=index_dir,
+        dashscope_api_key=os.getenv("DASHSCOPE_API_KEY"),
+        dashscope_base_url=os.getenv(
+            "DASHSCOPE_BASE_URL",
+            "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        ),
+        embedding_backend=os.getenv("EMBEDDING_BACKEND", "local"),
+        embedding_model=os.getenv("EMBEDDING_MODEL", "BAAI/bge-large-zh-v1.5"),
+        embedding_device=os.getenv("EMBEDDING_DEVICE", "auto"),
+        generation_model=os.getenv("GENERATION_MODEL", "qwen3.5-plus"),
+        top_k=int(os.getenv("TOP_K", "5")),
+        chunk_size=int(os.getenv("CHUNK_SIZE", "512")),
+        chunk_overlap=int(os.getenv("CHUNK_OVERLAP", "100")),
+        embed_batch_size=int(os.getenv("EMBED_BATCH_SIZE", "8")),
+        context_char_limit=int(os.getenv("CONTEXT_CHAR_LIMIT", "7000")),
+        retrieval_mode=os.getenv("RETRIEVAL_MODE", "dense"),
+        dense_candidate_k=int(os.getenv("DENSE_CANDIDATE_K", "20")),
+        hybrid_alpha=float(os.getenv("HYBRID_ALPHA", "0.5")),
+        table_boost=float(os.getenv("TABLE_BOOST", "0.18")),
+        title_boost=float(os.getenv("TITLE_BOOST", "0.22")),
+        rerank_enabled=rerank_enabled,
+        rerank_model=rerank_model,
+        rerank_device=os.getenv("RERANK_DEVICE", "auto"),
+        rerank_candidate_k=int(os.getenv("RERANK_CANDIDATE_K", "12")),
+        rerank_batch_size=int(os.getenv("RERANK_BATCH_SIZE", "4")),
+        rerank_max_text_chars=int(os.getenv("RERANK_MAX_TEXT_CHARS", "1200")),
+    )

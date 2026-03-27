@@ -1,0 +1,117 @@
+{
+  "generated_at": "2026-03-27T20:23:06",
+  "eval_file": "E:\\Project\\RAG_Project\\FinanceRAG\\eval\\eval_queries_table.jsonl",
+  "index_dir": "E:\\Project\\RAG_Project\\FinanceRAG\\artifacts\\index",
+  "embedding_backend": "local",
+  "embedding_model": "E:/Models/bge-base-zh-v1.5",
+  "retrieval_modes": [
+    "dense",
+    "bm25",
+    "hybrid"
+  ],
+  "dense_candidate_k": 20,
+  "hybrid_alpha": 0.5,
+  "final_top_k": 5,
+  "ks": [
+    1,
+    3,
+    5,
+    10
+  ],
+  "category_filter": null,
+  "eval_category": null,
+  "apply_reranker": false,
+  "rerank_model": null,
+  "results": [
+    {
+      "retrieval_mode": "dense",
+      "sample_count": 120,
+      "metrics": {
+        "Recall@1": 0.7083,
+        "Recall@3": 0.85,
+        "Recall@5": 0.8667,
+        "Recall@10": 0.8667
+      },
+      "by_question_type": {
+        "table_lookup": {
+          "Recall@1": 0.6,
+          "Recall@3": 0.775,
+          "Recall@5": 0.775,
+          "Recall@10": 0.775
+        },
+        "table_value": {
+          "Recall@1": 0.75,
+          "Recall@3": 0.875,
+          "Recall@5": 0.925,
+          "Recall@10": 0.925
+        },
+        "table_compare": {
+          "Recall@1": 0.775,
+          "Recall@3": 0.9,
+          "Recall@5": 0.9,
+          "Recall@10": 0.9
+        }
+      }
+    },
+    {
+      "retrieval_mode": "bm25",
+      "sample_count": 120,
+      "metrics": {
+        "Recall@1": 0.6333,
+        "Recall@3": 0.7333,
+        "Recall@5": 0.7833,
+        "Recall@10": 0.7833
+      },
+      "by_question_type": {
+        "table_lookup": {
+          "Recall@1": 0.4,
+          "Recall@3": 0.475,
+          "Recall@5": 0.575,
+          "Recall@10": 0.575
+        },
+        "table_value": {
+          "Recall@1": 0.75,
+          "Recall@3": 0.875,
+          "Recall@5": 0.9,
+          "Recall@10": 0.9
+        },
+        "table_compare": {
+          "Recall@1": 0.75,
+          "Recall@3": 0.85,
+          "Recall@5": 0.875,
+          "Recall@10": 0.875
+        }
+      }
+    },
+    {
+      "retrieval_mode": "hybrid",
+      "sample_count": 120,
+      "metrics": {
+        "Recall@1": 0.7167,
+        "Recall@3": 0.8583,
+        "Recall@5": 0.9,
+        "Recall@10": 0.9
+      },
+      "by_question_type": {
+        "table_lookup": {
+          "Recall@1": 0.575,
+          "Recall@3": 0.725,
+          "Recall@5": 0.75,
+          "Recall@10": 0.75
+        },
+        "table_value": {
+          "Recall@1": 0.775,
+          "Recall@3": 0.925,
+          "Recall@5": 0.975,
+          "Recall@10": 0.975
+        },
+        "table_compare": {
+          "Recall@1": 0.8,
+          "Recall@3": 0.925,
+          "Recall@5": 0.975,
+          "Recall@10": 0.975
+        }
+      }
+    }
+  ]
+}

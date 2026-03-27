@@ -1,0 +1,103 @@
+{
+  "generated_at": "2026-03-27T17:09:59",
+  "eval_file": "E:\\Project\\RAG_Project\\FinanceRAG\\eval\\eval_queries.jsonl",
+  "embedding_backend": "local",
+  "embedding_model": "E:/Models/bge-base-zh-v1.5",
+  "chunk_sizes": [
+    256,
+    512,
+    1024
+  ],
+  "ks": [
+    1,
+    3,
+    5,
+    10
+  ],
+  "results": [
+    {
+      "chunk_size": 256,
+      "chunk_count": 30954,
+      "dimension": 768,
+      "index_backend": "faiss",
+      "build_seconds": 246.54,
+      "metrics": {
+        "Recall@1": 0.4,
+        "Recall@3": 0.54,
+        "Recall@5": 0.58,
+        "Recall@10": 0.6
+      },
+      "by_question_type": {
+        "summary": {
+          "Recall@1": 0.3733,
+          "Recall@3": 0.5067,
+          "Recall@5": 0.5333,
+          "Recall@10": 0.56
+        },
+        "fact": {
+          "Recall@1": 0.48,
+          "Recall@3": 0.64,
+          "Recall@5": 0.72,
+          "Recall@10": 0.72
+        }
+      },
+      "index_dir": "E:\\Project\\RAG_Project\\FinanceRAG\\artifacts\\experiments\\chunk_256"
+    },
+    {
+      "chunk_size": 512,
+      "chunk_count": 11028,
+      "dimension": 768,
+      "index_backend": "faiss",
+      "build_seconds": 155.48,
+      "metrics": {
+        "Recall@1": 0.45,
+        "Recall@3": 0.56,
+        "Recall@5": 0.62,
+        "Recall@10": 0.65
+      },
+      "by_question_type": {
+        "summary": {
+          "Recall@1": 0.4133,
+          "Recall@3": 0.5067,
+          "Recall@5": 0.56,
+          "Recall@10": 0.6
+        },
+        "fact": {
+          "Recall@1": 0.56,
+          "Recall@3": 0.72,
+          "Recall@5": 0.8,
+          "Recall@10": 0.8
+        }
+      },
+      "index_dir": "E:\\Project\\RAG_Project\\FinanceRAG\\artifacts\\experiments\\chunk_512"
+    },
+    {
+      "chunk_size": 1024,
+      "chunk_count": 6323,
+      "dimension": 768,
+      "index_backend": "faiss",
+      "build_seconds": 97.63,
+      "metrics": {
+        "Recall@1": 0.42,
+        "Recall@3": 0.52,
+        "Recall@5": 0.64,
+        "Recall@10": 0.66
+      },
+      "by_question_type": {
+        "summary": {
+          "Recall@1": 0.3867,
+          "Recall@3": 0.4667,
+          "Recall@5": 0.5867,
+          "Recall@10": 0.6133
+        },
+        "fact": {
+          "Recall@1": 0.52,
+          "Recall@3": 0.68,
+          "Recall@5": 0.8,
+          "Recall@10": 0.8
+        }
+      },
+      "index_dir": "E:\\Project\\RAG_Project\\FinanceRAG\\artifacts\\experiments\\chunk_1024"
+    }
+  ]
+}

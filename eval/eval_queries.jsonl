@@ -1,0 +1,100 @@
+{"id": "q001", "query": "《人工智能在德国护理行业中的应用》这份报告主要讨论了什么？", "ground_truth_doc": "Software/H3_AP202603031820209656_1.pdf", "question_type": "summary", "notes": "人工智能在德国护理行业中的应用"}
+{"id": "q002", "query": "人工智能在德国护理行业中的应用在这份报告中的核心观点是什么？", "ground_truth_doc": "Software/H3_AP202603031820209656_1.pdf", "question_type": "summary", "notes": "人工智能在德国护理行业中的应用"}
+{"id": "q003", "query": "这份关于软件与人工智能的报告重点关注了哪些变化？", "ground_truth_doc": "Software/H3_AP202603031820209656_1.pdf", "question_type": "summary", "notes": "人工智能在德国护理行业中的应用"}
+{"id": "q004", "query": "人工智能在德国护理行业中的应用这份报告的主要结论或判断是什么？", "ground_truth_doc": "Software/H3_AP202603031820209656_1.pdf", "question_type": "fact", "notes": "人工智能在德国护理行业中的应用"}
+{"id": "q005", "query": "《中国互联网协会知识产权工作委员会》这份报告主要讨论了什么？", "ground_truth_doc": "Software/H3_AP202603031820209659_1.pdf", "question_type": "summary", "notes": "中国互联网协会知识产权工作委员会"}
+{"id": "q006", "query": "中国互联网协会知识产权工作委员会在这份报告中的核心观点是什么？", "ground_truth_doc": "Software/H3_AP202603031820209659_1.pdf", "question_type": "summary", "notes": "中国互联网协会知识产权工作委员会"}
+{"id": "q007", "query": "这份关于软件与人工智能的报告重点关注了哪些变化？", "ground_truth_doc": "Software/H3_AP202603031820209659_1.pdf", "question_type": "summary", "notes": "中国互联网协会知识产权工作委员会"}
+{"id": "q008", "query": "中国互联网协会知识产权工作委员会这份报告的主要结论或判断是什么？", "ground_truth_doc": "Software/H3_AP202603031820209659_1.pdf", "question_type": "fact", "notes": "中国互联网协会知识产权工作委员会"}
+{"id": "q009", "query": "《AMD拿下Meta订单，英伟达业绩超预期》这份报告主要讨论了什么？", "ground_truth_doc": "Software/H3_AP202603031820210524_1.pdf", "question_type": "summary", "notes": "AMD拿下Meta订单，英伟达业绩超预期"}
+{"id": "q010", "query": "AMD拿下Meta订单，英伟达业绩超预期在这份报告中的核心观点是什么？", "ground_truth_doc": "Software/H3_AP202603031820210524_1.pdf", "question_type": "summary", "notes": "AMD拿下Meta订单，英伟达业绩超预期"}
+{"id": "q011", "query": "这份关于软件与人工智能的报告重点关注了哪些变化？", "ground_truth_doc": "Software/H3_AP202603031820210524_1.pdf", "question_type": "summary", "notes": "AMD拿下Meta订单，英伟达业绩超预期"}
+{"id": "q012", "query": "AMD拿下Meta订单，英伟达业绩超预期这份报告的主要结论或判断是什么？", "ground_truth_doc": "Software/H3_AP202603031820210524_1.pdf", "question_type": "fact", "notes": "AMD拿下Meta订单，英伟达业绩超预期"}
+{"id": "q013", "query": "《观察Agent 对互联网生态流量和用户的影响，优选领先大模型厂商和算力供应》这份报告主要讨论了什么？", "ground_truth_doc": "Software/H3_AP202603031820214091_1.pdf", "question_type": "summary", "notes": "观察Agent 对互联网生态流量和用户的影响，优选领先大模型厂商和算力供应"}
+{"id": "q014", "query": "观察Agent 对互联网生态流量和用户的影响，优选领先大模型厂商和算力供应在这份报告中的核心观点是什么？", "ground_truth_doc": "Software/H3_AP202603031820214091_1.pdf", "question_type": "summary", "notes": "观察Agent 对互联网生态流量和用户的影响，优选领先大模型厂商和算力供应"}
+{"id": "q015", "query": "这份关于软件与人工智能的报告重点关注了哪些变化？", "ground_truth_doc": "Software/H3_AP202603031820214091_1.pdf", "question_type": "summary", "notes": "观察Agent 对互联网生态流量和用户的影响，优选领先大模型厂商和算力供应"}
+{"id": "q016", "query": "观察Agent 对互联网生态流量和用户的影响，优选领先大模型厂商和算力供应这份报告的主要结论或判断是什么？", "ground_truth_doc": "Software/H3_AP202603031820214091_1.pdf", "question_type": "fact", "notes": "观察Agent 对互联网生态流量和用户的影响，优选领先大模型厂商和算力供应"}
+{"id": "q017", "query": "《能：2025 年人工智能发展的三大核心趋势》这份报告主要讨论了什么？", "ground_truth_doc": "Software/H3_AP202603041820272958_1.pdf", "question_type": "summary", "notes": "能：2025 年人工智能发展的三大核心趋势"}
+{"id": "q018", "query": "能：2025 年人工智能发展的三大核心趋势在这份报告中的核心观点是什么？", "ground_truth_doc": "Software/H3_AP202603041820272958_1.pdf", "question_type": "summary", "notes": "能：2025 年人工智能发展的三大核心趋势"}
+{"id": "q019", "query": "这份关于软件与人工智能的报告重点关注了哪些变化？", "ground_truth_doc": "Software/H3_AP202603041820272958_1.pdf", "question_type": "summary", "notes": "能：2025 年人工智能发展的三大核心趋势"}
+{"id": "q020", "query": "能：2025 年人工智能发展的三大核心趋势这份报告的主要结论或判断是什么？", "ground_truth_doc": "Software/H3_AP202603041820272958_1.pdf", "question_type": "fact", "notes": "能：2025 年人工智能发展的三大核心趋势"}
+{"id": "q021", "query": "《SAC编号：S1050521110001》这份报告主要讨论了什么？", "ground_truth_doc": "Software/H3_AP202603051820306485_1.pdf", "question_type": "summary", "notes": "SAC编号：S1050521110001"}
+{"id": "q022", "query": "SAC编号：S1050521110001在这份报告中的核心观点是什么？", "ground_truth_doc": "Software/H3_AP202603051820306485_1.pdf", "question_type": "summary", "notes": "SAC编号：S1050521110001"}
+{"id": "q023", "query": "这份关于软件与人工智能的报告重点关注了哪些变化？", "ground_truth_doc": "Software/H3_AP202603051820306485_1.pdf", "question_type": "summary", "notes": "SAC编号：S1050521110001"}
+{"id": "q024", "query": "SAC编号：S1050521110001这份报告的主要结论或判断是什么？", "ground_truth_doc": "Software/H3_AP202603051820306485_1.pdf", "question_type": "fact", "notes": "SAC编号：S1050521110001"}
+{"id": "q025", "query": "《三月二〇二六》这份报告主要讨论了什么？", "ground_truth_doc": "Software/H3_AP202603051820314655_1.pdf", "question_type": "summary", "notes": "三月二〇二六"}
+{"id": "q026", "query": "三月二〇二六在这份报告中的核心观点是什么？", "ground_truth_doc": "Software/H3_AP202603051820314655_1.pdf", "question_type": "summary", "notes": "三月二〇二六"}
+{"id": "q027", "query": "这份关于软件与人工智能的报告重点关注了哪些变化？", "ground_truth_doc": "Software/H3_AP202603051820314655_1.pdf", "question_type": "summary", "notes": "三月二〇二六"}
+{"id": "q028", "query": "三月二〇二六这份报告的主要结论或判断是什么？", "ground_truth_doc": "Software/H3_AP202603051820314655_1.pdf", "question_type": "fact", "notes": "三月二〇二六"}
+{"id": "q029", "query": "《水平高、2025 年以来无信用级别及展望调整情况，行业整体信用水平预计维持稳定。》这份报告主要讨论了什么？", "ground_truth_doc": "Automobile/H3_AP202512121798799564_1.pdf", "question_type": "summary", "notes": "水平高、2025 年以来无信用级别及展望调整情况，行业整体信用水平预计维持稳定。"}
+{"id": "q030", "query": "水平高、2025 年以来无信用级别及展望调整情况，行业整体信用水平预计维持稳定。在这份报告中的核心观点是什么？", "ground_truth_doc": "Automobile/H3_AP202512121798799564_1.pdf", "question_type": "summary", "notes": "水平高、2025 年以来无信用级别及展望调整情况，行业整体信用水平预计维持稳定。"}
+{"id": "q031", "query": "这份关于汽车的报告重点关注了哪些变化？", "ground_truth_doc": "Automobile/H3_AP202512121798799564_1.pdf", "question_type": "summary", "notes": "水平高、2025 年以来无信用级别及展望调整情况，行业整体信用水平预计维持稳定。"}
+{"id": "q032", "query": "水平高、2025 年以来无信用级别及展望调整情况，行业整体信用水平预计维持稳定。这份报告的主要结论或判断是什么？", "ground_truth_doc": "Automobile/H3_AP202512121798799564_1.pdf", "question_type": "fact", "notes": "水平高、2025 年以来无信用级别及展望调整情况，行业整体信用水平预计维持稳定。"}
+{"id": "q033", "query": "《商用车&摩托车2026年投资策略：》这份报告主要讨论了什么？", "ground_truth_doc": "Automobile/H3_AP202512121798989163_1.pdf", "question_type": "summary", "notes": "商用车&摩托车2026年投资策略："}
+{"id": "q034", "query": "商用车&摩托车2026年投资策略：在这份报告中的核心观点是什么？", "ground_truth_doc": "Automobile/H3_AP202512121798989163_1.pdf", "question_type": "summary", "notes": "商用车&摩托车2026年投资策略："}
+{"id": "q035", "query": "这份关于汽车的报告重点关注了哪些变化？", "ground_truth_doc": "Automobile/H3_AP202512121798989163_1.pdf", "question_type": "summary", "notes": "商用车&摩托车2026年投资策略："}
+{"id": "q036", "query": "商用车&摩托车2026年投资策略：这份报告的主要结论或判断是什么？", "ground_truth_doc": "Automobile/H3_AP202512121798989163_1.pdf", "question_type": "fact", "notes": "商用车&摩托车2026年投资策略："}
+{"id": "q037", "query": "《整理推荐：中国化工学会烃资源评价加工与利用专委会田松柏》这份报告主要讨论了什么？", "ground_truth_doc": "Automobile/H3_AP202512121799109058_1.pdf", "question_type": "summary", "notes": "整理推荐：中国化工学会烃资源评价加工与利用专委会田松柏"}
+{"id": "q038", "query": "整理推荐：中国化工学会烃资源评价加工与利用专委会田松柏在这份报告中的核心观点是什么？", "ground_truth_doc": "Automobile/H3_AP202512121799109058_1.pdf", "question_type": "summary", "notes": "整理推荐：中国化工学会烃资源评价加工与利用专委会田松柏"}
+{"id": "q039", "query": "这份关于汽车的报告重点关注了哪些变化？", "ground_truth_doc": "Automobile/H3_AP202512121799109058_1.pdf", "question_type": "summary", "notes": "整理推荐：中国化工学会烃资源评价加工与利用专委会田松柏"}
+{"id": "q040", "query": "整理推荐：中国化工学会烃资源评价加工与利用专委会田松柏这份报告的主要结论或判断是什么？", "ground_truth_doc": "Automobile/H3_AP202512121799109058_1.pdf", "question_type": "fact", "notes": "整理推荐：中国化工学会烃资源评价加工与利用专委会田松柏"}
+{"id": "q041", "query": "《月狐数据（MoonFox Data）》这份报告主要讨论了什么？", "ground_truth_doc": "Automobile/H3_AP202512121799109371_1.pdf", "question_type": "summary", "notes": "月狐数据（MoonFox Data）"}
+{"id": "q042", "query": "月狐数据（MoonFox Data）在这份报告中的核心观点是什么？", "ground_truth_doc": "Automobile/H3_AP202512121799109371_1.pdf", "question_type": "summary", "notes": "月狐数据（MoonFox Data）"}
+{"id": "q043", "query": "这份关于汽车的报告重点关注了哪些变化？", "ground_truth_doc": "Automobile/H3_AP202512121799109371_1.pdf", "question_type": "summary", "notes": "月狐数据（MoonFox Data）"}
+{"id": "q044", "query": "月狐数据（MoonFox Data）这份报告的主要结论或判断是什么？", "ground_truth_doc": "Automobile/H3_AP202512121799109371_1.pdf", "question_type": "fact", "notes": "月狐数据（MoonFox Data）"}
+{"id": "q045", "query": "《联系电话：021-60199793》这份报告主要讨论了什么？", "ground_truth_doc": "Automobile/H3_AP202512131799591972_1.pdf", "question_type": "summary", "notes": "联系电话：021-60199793"}
+{"id": "q046", "query": "联系电话：021-60199793在这份报告中的核心观点是什么？", "ground_truth_doc": "Automobile/H3_AP202512131799591972_1.pdf", "question_type": "summary", "notes": "联系电话：021-60199793"}
+{"id": "q047", "query": "这份关于汽车的报告重点关注了哪些变化？", "ground_truth_doc": "Automobile/H3_AP202512131799591972_1.pdf", "question_type": "summary", "notes": "联系电话：021-60199793"}
+{"id": "q048", "query": "联系电话：021-60199793这份报告的主要结论或判断是什么？", "ground_truth_doc": "Automobile/H3_AP202512131799591972_1.pdf", "question_type": "fact", "notes": "联系电话：021-60199793"}
+{"id": "q049", "query": "《备注：全文的“预计”如果没有特别说明，均为东吴证券研究所电新组预测》这份报告主要讨论了什么？", "ground_truth_doc": "Automobile/H3_AP202512141800241534_1.pdf", "question_type": "summary", "notes": "备注：全文的“预计”如果没有特别说明，均为东吴证券研究所电新组预测"}
+{"id": "q050", "query": "备注：全文的“预计”如果没有特别说明，均为东吴证券研究所电新组预测在这份报告中的核心观点是什么？", "ground_truth_doc": "Automobile/H3_AP202512141800241534_1.pdf", "question_type": "summary", "notes": "备注：全文的“预计”如果没有特别说明，均为东吴证券研究所电新组预测"}
+{"id": "q051", "query": "这份关于汽车的报告重点关注了哪些变化？", "ground_truth_doc": "Automobile/H3_AP202512141800241534_1.pdf", "question_type": "summary", "notes": "备注：全文的“预计”如果没有特别说明，均为东吴证券研究所电新组预测"}
+{"id": "q052", "query": "备注：全文的“预计”如果没有特别说明，均为东吴证券研究所电新组预测这份报告的主要结论或判断是什么？", "ground_truth_doc": "Automobile/H3_AP202512141800241534_1.pdf", "question_type": "fact", "notes": "备注：全文的“预计”如果没有特别说明，均为东吴证券研究所电新组预测"}
+{"id": "q053", "query": "《近期正式公布了9 月新品发布会的邀请函，预计包括iPhone 17 系列在内的三》这份报告主要讨论了什么？", "ground_truth_doc": "ELectronic/H3_AP202509081740437857_1.pdf", "question_type": "summary", "notes": "近期正式公布了9 月新品发布会的邀请函，预计包括iPhone 17 系列在内的三"}
+{"id": "q054", "query": "近期正式公布了9 月新品发布会的邀请函，预计包括iPhone 17 系列在内的三在这份报告中的核心观点是什么？", "ground_truth_doc": "ELectronic/H3_AP202509081740437857_1.pdf", "question_type": "summary", "notes": "近期正式公布了9 月新品发布会的邀请函，预计包括iPhone 17 系列在内的三"}
+{"id": "q055", "query": "这份关于电子的报告重点关注了哪些变化？", "ground_truth_doc": "ELectronic/H3_AP202509081740437857_1.pdf", "question_type": "summary", "notes": "近期正式公布了9 月新品发布会的邀请函，预计包括iPhone 17 系列在内的三"}
+{"id": "q056", "query": "近期正式公布了9 月新品发布会的邀请函，预计包括iPhone 17 系列在内的三这份报告的主要结论或判断是什么？", "ground_truth_doc": "ELectronic/H3_AP202509081740437857_1.pdf", "question_type": "fact", "notes": "近期正式公布了9 月新品发布会的邀请函，预计包括iPhone 17 系列在内的三"}
+{"id": "q057", "query": "《iPhone 17 标准版较前代定价具有更高性价比，我们认为能较为有效驱动苹果》这份报告主要讨论了什么？", "ground_truth_doc": "ELectronic/H3_AP202509111741743821_1.pdf", "question_type": "summary", "notes": "iPhone 17 标准版较前代定价具有更高性价比，我们认为能较为有效驱动苹果"}
+{"id": "q058", "query": "iPhone 17 标准版较前代定价具有更高性价比，我们认为能较为有效驱动苹果在这份报告中的核心观点是什么？", "ground_truth_doc": "ELectronic/H3_AP202509111741743821_1.pdf", "question_type": "summary", "notes": "iPhone 17 标准版较前代定价具有更高性价比，我们认为能较为有效驱动苹果"}
+{"id": "q059", "query": "这份关于电子的报告重点关注了哪些变化？", "ground_truth_doc": "ELectronic/H3_AP202509111741743821_1.pdf", "question_type": "summary", "notes": "iPhone 17 标准版较前代定价具有更高性价比，我们认为能较为有效驱动苹果"}
+{"id": "q060", "query": "iPhone 17 标准版较前代定价具有更高性价比，我们认为能较为有效驱动苹果这份报告的主要结论或判断是什么？", "ground_truth_doc": "ELectronic/H3_AP202509111741743821_1.pdf", "question_type": "fact", "notes": "iPhone 17 标准版较前代定价具有更高性价比，我们认为能较为有效驱动苹果"}
+{"id": "q061", "query": "《OLED 屏幕MacBook Pro 笔记本电脑所需面板的试产，正式量产时间则》这份报告主要讨论了什么？", "ground_truth_doc": "ELectronic/H3_AP202509141743655315_1.pdf", "question_type": "summary", "notes": "OLED 屏幕MacBook Pro 笔记本电脑所需面板的试产，正式量产时间则"}
+{"id": "q062", "query": "OLED 屏幕MacBook Pro 笔记本电脑所需面板的试产，正式量产时间则在这份报告中的核心观点是什么？", "ground_truth_doc": "ELectronic/H3_AP202509141743655315_1.pdf", "question_type": "summary", "notes": "OLED 屏幕MacBook Pro 笔记本电脑所需面板的试产，正式量产时间则"}
+{"id": "q063", "query": "这份关于电子的报告重点关注了哪些变化？", "ground_truth_doc": "ELectronic/H3_AP202509141743655315_1.pdf", "question_type": "summary", "notes": "OLED 屏幕MacBook Pro 笔记本电脑所需面板的试产，正式量产时间则"}
+{"id": "q064", "query": "OLED 屏幕MacBook Pro 笔记本电脑所需面板的试产，正式量产时间则这份报告的主要结论或判断是什么？", "ground_truth_doc": "ELectronic/H3_AP202509141743655315_1.pdf", "question_type": "fact", "notes": "OLED 屏幕MacBook Pro 笔记本电脑所需面板的试产，正式量产时间则"}
+{"id": "q065", "query": "《AI 大模型厂商加速导入硬件入口，端侧AI 产业链投》这份报告主要讨论了什么？", "ground_truth_doc": "ELectronic/H3_AP202509161744642448_1.pdf", "question_type": "summary", "notes": "AI 大模型厂商加速导入硬件入口，端侧AI 产业链投"}
+{"id": "q066", "query": "AI 大模型厂商加速导入硬件入口，端侧AI 产业链投在这份报告中的核心观点是什么？", "ground_truth_doc": "ELectronic/H3_AP202509161744642448_1.pdf", "question_type": "summary", "notes": "AI 大模型厂商加速导入硬件入口，端侧AI 产业链投"}
+{"id": "q067", "query": "这份关于电子的报告重点关注了哪些变化？", "ground_truth_doc": "ELectronic/H3_AP202509161744642448_1.pdf", "question_type": "summary", "notes": "AI 大模型厂商加速导入硬件入口，端侧AI 产业链投"}
+{"id": "q068", "query": "AI 大模型厂商加速导入硬件入口，端侧AI 产业链投这份报告的主要结论或判断是什么？", "ground_truth_doc": "ELectronic/H3_AP202509161744642448_1.pdf", "question_type": "fact", "notes": "AI 大模型厂商加速导入硬件入口，端侧AI 产业链投"}
+{"id": "q069", "query": "《发布较有效加速AI/AR 产业发展进程，相关产业链公司有望深度受益。》这份报告主要讨论了什么？", "ground_truth_doc": "ELectronic/H3_AP202509221748467126_1.pdf", "question_type": "summary", "notes": "发布较有效加速AI/AR 产业发展进程，相关产业链公司有望深度受益。"}
+{"id": "q070", "query": "发布较有效加速AI/AR 产业发展进程，相关产业链公司有望深度受益。在这份报告中的核心观点是什么？", "ground_truth_doc": "ELectronic/H3_AP202509221748467126_1.pdf", "question_type": "summary", "notes": "发布较有效加速AI/AR 产业发展进程，相关产业链公司有望深度受益。"}
+{"id": "q071", "query": "这份关于电子的报告重点关注了哪些变化？", "ground_truth_doc": "ELectronic/H3_AP202509221748467126_1.pdf", "question_type": "summary", "notes": "发布较有效加速AI/AR 产业发展进程，相关产业链公司有望深度受益。"}
+{"id": "q072", "query": "发布较有效加速AI/AR 产业发展进程，相关产业链公司有望深度受益。这份报告的主要结论或判断是什么？", "ground_truth_doc": "ELectronic/H3_AP202509221748467126_1.pdf", "question_type": "fact", "notes": "发布较有效加速AI/AR 产业发展进程，相关产业链公司有望深度受益。"}
+{"id": "q073", "query": "《未经书面许可，不得复制、转载、摘编或用于任何商业用途。违者将依法追究法律责任。》这份报告主要讨论了什么？", "ground_truth_doc": "ELectronic/H3_AP202509301753259270_1.pdf", "question_type": "summary", "notes": "未经书面许可，不得复制、转载、摘编或用于任何商业用途。违者将依法追究法律责任。"}
+{"id": "q074", "query": "未经书面许可，不得复制、转载、摘编或用于任何商业用途。违者将依法追究法律责任。在这份报告中的核心观点是什么？", "ground_truth_doc": "ELectronic/H3_AP202509301753259270_1.pdf", "question_type": "summary", "notes": "未经书面许可，不得复制、转载、摘编或用于任何商业用途。违者将依法追究法律责任。"}
+{"id": "q075", "query": "这份关于电子的报告重点关注了哪些变化？", "ground_truth_doc": "ELectronic/H3_AP202509301753259270_1.pdf", "question_type": "summary", "notes": "未经书面许可，不得复制、转载、摘编或用于任何商业用途。违者将依法追究法律责任。"}
+{"id": "q076", "query": "未经书面许可，不得复制、转载、摘编或用于任何商业用途。违者将依法追究法律责任。这份报告的主要结论或判断是什么？", "ground_truth_doc": "ELectronic/H3_AP202509301753259270_1.pdf", "question_type": "fact", "notes": "未经书面许可，不得复制、转载、摘编或用于任何商业用途。违者将依法追究法律责任。"}
+{"id": "q077", "query": "《半导体行业双周报（2026/01/23-2026/02/05）》这份报告主要讨论了什么？", "ground_truth_doc": "Semi-Conductor/H3_AP202602061819805219_1.pdf", "question_type": "summary", "notes": "半导体行业双周报（2026/01/23-2026/02/05）"}
+{"id": "q078", "query": "半导体行业双周报（2026/01/23-2026/02/05）在这份报告中的核心观点是什么？", "ground_truth_doc": "Semi-Conductor/H3_AP202602061819805219_1.pdf", "question_type": "summary", "notes": "半导体行业双周报（2026/01/23-2026/02/05）"}
+{"id": "q079", "query": "这份关于半导体的报告重点关注了哪些变化？", "ground_truth_doc": "Semi-Conductor/H3_AP202602061819805219_1.pdf", "question_type": "summary", "notes": "半导体行业双周报（2026/01/23-2026/02/05）"}
+{"id": "q080", "query": "半导体行业双周报（2026/01/23-2026/02/05）这份报告的主要结论或判断是什么？", "ground_truth_doc": "Semi-Conductor/H3_AP202602061819805219_1.pdf", "question_type": "fact", "notes": "半导体行业双周报（2026/01/23-2026/02/05）"}
+{"id": "q081", "query": "《1）海外AI 芯片指数本周下跌0.9%。其中，MPS 和台积电上涨9.4%》这份报告主要讨论了什么？", "ground_truth_doc": "Semi-Conductor/H3_AP202602091819831746_1.pdf", "question_type": "summary", "notes": "1）海外AI 芯片指数本周下跌0.9%。其中，MPS 和台积电上涨9.4%"}
+{"id": "q082", "query": "1）海外AI 芯片指数本周下跌0.9%。其中，MPS 和台积电上涨9.4%在这份报告中的核心观点是什么？", "ground_truth_doc": "Semi-Conductor/H3_AP202602091819831746_1.pdf", "question_type": "summary", "notes": "1）海外AI 芯片指数本周下跌0.9%。其中，MPS 和台积电上涨9.4%"}
+{"id": "q083", "query": "这份关于半导体的报告重点关注了哪些变化？", "ground_truth_doc": "Semi-Conductor/H3_AP202602091819831746_1.pdf", "question_type": "summary", "notes": "1）海外AI 芯片指数本周下跌0.9%。其中，MPS 和台积电上涨9.4%"}
+{"id": "q084", "query": "1）海外AI 芯片指数本周下跌0.9%。其中，MPS 和台积电上涨9.4%这份报告的主要结论或判断是什么？", "ground_truth_doc": "Semi-Conductor/H3_AP202602091819831746_1.pdf", "question_type": "fact", "notes": "1）海外AI 芯片指数本周下跌0.9%。其中，MPS 和台积电上涨9.4%"}
+{"id": "q085", "query": "《——电子行业周报2026/2/2-2026/2/8》这份报告主要讨论了什么？", "ground_truth_doc": "Semi-Conductor/H3_AP202602091819834582_1.pdf", "question_type": "summary", "notes": "——电子行业周报2026/2/2-2026/2/8"}
+{"id": "q086", "query": "——电子行业周报2026/2/2-2026/2/8在这份报告中的核心观点是什么？", "ground_truth_doc": "Semi-Conductor/H3_AP202602091819834582_1.pdf", "question_type": "summary", "notes": "——电子行业周报2026/2/2-2026/2/8"}
+{"id": "q087", "query": "这份关于半导体的报告重点关注了哪些变化？", "ground_truth_doc": "Semi-Conductor/H3_AP202602091819834582_1.pdf", "question_type": "summary", "notes": "——电子行业周报2026/2/2-2026/2/8"}
+{"id": "q088", "query": "——电子行业周报2026/2/2-2026/2/8这份报告的主要结论或判断是什么？", "ground_truth_doc": "Semi-Conductor/H3_AP202602091819834582_1.pdf", "question_type": "fact", "notes": "——电子行业周报2026/2/2-2026/2/8"}
+{"id": "q089", "query": "《请务必参阅正文后面的信息披露和法律声明》这份报告主要讨论了什么？", "ground_truth_doc": "Semi-Conductor/H3_AP202602101819845631_1.pdf", "question_type": "summary", "notes": "请务必参阅正文后面的信息披露和法律声明"}
+{"id": "q090", "query": "请务必参阅正文后面的信息披露和法律声明在这份报告中的核心观点是什么？", "ground_truth_doc": "Semi-Conductor/H3_AP202602101819845631_1.pdf", "question_type": "summary", "notes": "请务必参阅正文后面的信息披露和法律声明"}
+{"id": "q091", "query": "这份关于半导体的报告重点关注了哪些变化？", "ground_truth_doc": "Semi-Conductor/H3_AP202602101819845631_1.pdf", "question_type": "summary", "notes": "请务必参阅正文后面的信息披露和法律声明"}
+{"id": "q092", "query": "请务必参阅正文后面的信息披露和法律声明这份报告的主要结论或判断是什么？", "ground_truth_doc": "Semi-Conductor/H3_AP202602101819845631_1.pdf", "question_type": "fact", "notes": "请务必参阅正文后面的信息披露和法律声明"}
+{"id": "q093", "query": "《◎回顾本周行情（1 月29 日-2 月4 日），本周上证综指下跌1.18%，沪深》这份报告主要讨论了什么？", "ground_truth_doc": "Semi-Conductor/H3_AP202602101819859194_1.pdf", "question_type": "summary", "notes": "◎回顾本周行情（1 月29 日-2 月4 日），本周上证综指下跌1.18%，沪深"}
+{"id": "q094", "query": "◎回顾本周行情（1 月29 日-2 月4 日），本周上证综指下跌1.18%，沪深在这份报告中的核心观点是什么？", "ground_truth_doc": "Semi-Conductor/H3_AP202602101819859194_1.pdf", "question_type": "summary", "notes": "◎回顾本周行情（1 月29 日-2 月4 日），本周上证综指下跌1.18%，沪深"}
+{"id": "q095", "query": "这份关于半导体的报告重点关注了哪些变化？", "ground_truth_doc": "Semi-Conductor/H3_AP202602101819859194_1.pdf", "question_type": "summary", "notes": "◎回顾本周行情（1 月29 日-2 月4 日），本周上证综指下跌1.18%，沪深"}
+{"id": "q096", "query": "◎回顾本周行情（1 月29 日-2 月4 日），本周上证综指下跌1.18%，沪深这份报告的主要结论或判断是什么？", "ground_truth_doc": "Semi-Conductor/H3_AP202602101819859194_1.pdf", "question_type": "fact", "notes": "◎回顾本周行情（1 月29 日-2 月4 日），本周上证综指下跌1.18%，沪深"}
+{"id": "q097", "query": "《存储价格保持强势，模拟芯片周期向上》这份报告主要讨论了什么？", "ground_truth_doc": "Semi-Conductor/H3_AP202602111819868317_1.pdf", "question_type": "summary", "notes": "存储价格保持强势，模拟芯片周期向上"}
+{"id": "q098", "query": "存储价格保持强势，模拟芯片周期向上在这份报告中的核心观点是什么？", "ground_truth_doc": "Semi-Conductor/H3_AP202602111819868317_1.pdf", "question_type": "summary", "notes": "存储价格保持强势，模拟芯片周期向上"}
+{"id": "q099", "query": "这份关于半导体的报告重点关注了哪些变化？", "ground_truth_doc": "Semi-Conductor/H3_AP202602111819868317_1.pdf", "question_type": "summary", "notes": "存储价格保持强势，模拟芯片周期向上"}
+{"id": "q100", "query": "存储价格保持强势，模拟芯片周期向上这份报告的主要结论或判断是什么？", "ground_truth_doc": "Semi-Conductor/H3_AP202602111819868317_1.pdf", "question_type": "fact", "notes": "存储价格保持强势，模拟芯片周期向上"}

@@ -1,0 +1,99 @@
+{
+  "generated_at": "2026-03-27T19:01:55",
+  "eval_file": "E:\\Project\\RAG_Project\\FinanceRAG\\eval\\eval_queries_software.jsonl",
+  "index_dir": "E:\\Project\\RAG_Project\\FinanceRAG\\artifacts\\index",
+  "embedding_backend": "local",
+  "embedding_model": "E:/Models/bge-base-zh-v1.5",
+  "retrieval_mode": "hybrid",
+  "alphas": [
+    0.3,
+    0.5,
+    0.7
+  ],
+  "dense_candidate_k": 20,
+  "final_top_k": 5,
+  "ks": [
+    1,
+    3,
+    5,
+    10
+  ],
+  "category_filter": "Software",
+  "eval_category": "Software",
+  "apply_reranker": false,
+  "rerank_model": null,
+  "results": [
+    {
+      "hybrid_alpha": 0.3,
+      "sample_count": 100,
+      "metrics": {
+        "Recall@1": 0.51,
+        "Recall@3": 0.61,
+        "Recall@5": 0.63,
+        "Recall@10": 0.63
+      },
+      "by_question_type": {
+        "summary": {
+          "Recall@1": 0.56,
+          "Recall@3": 0.64,
+          "Recall@5": 0.66,
+          "Recall@10": 0.66
+        },
+        "fact": {
+          "Recall@1": 0.46,
+          "Recall@3": 0.58,
+          "Recall@5": 0.6,
+          "Recall@10": 0.6
+        }
+      }
+    },
+    {
+      "hybrid_alpha": 0.5,
+      "sample_count": 100,
+      "metrics": {
+        "Recall@1": 0.57,
+        "Recall@3": 0.72,
+        "Recall@5": 0.75,
+        "Recall@10": 0.75
+      },
+      "by_question_type": {
+        "summary": {
+          "Recall@1": 0.6,
+          "Recall@3": 0.74,
+          "Recall@5": 0.78,
+          "Recall@10": 0.78
+        },
+        "fact": {
+          "Recall@1": 0.54,
+          "Recall@3": 0.7,
+          "Recall@5": 0.72,
+          "Recall@10": 0.72
+        }
+      }
+    },
+    {
+      "hybrid_alpha": 0.7,
+      "sample_count": 100,
+      "metrics": {
+        "Recall@1": 0.52,
+        "Recall@3": 0.71,
+        "Recall@5": 0.78,
+        "Recall@10": 0.78
+      },
+      "by_question_type": {
+        "summary": {
+          "Recall@1": 0.54,
+          "Recall@3": 0.72,
+          "Recall@5": 0.78,
+          "Recall@10": 0.78
+        },
+        "fact": {
+          "Recall@1": 0.5,
+          "Recall@3": 0.7,
+          "Recall@5": 0.78,
+          "Recall@10": 0.78
+        }
+      }
+    }
+  ]
+}

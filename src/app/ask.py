@@ -1,0 +1,243 @@
+﻿from __future__ import annotations
+
+import argparse
+import re
+from dataclasses import replace
+from pathlib import Path
+
+from src.config import load_settings
+from src.generate import QwenAnswerGenerator
+from src.models import SearchHit
+from src.retrieve import LocalBM25Retriever, LocalVectorIndex, create_embedder, create_reranker
+
+CATEGORY_KEYWORDS = {
+    'Software': ['软件', '互联网', 'agent', '大模型', 'ai', '应用'],
+    'Automobile': ['汽车', '乘用车', '商用车', '智驾', 'robotaxi', '新能源车'],
+    'ELectronic': ['电子', '消费电子', '手机', '苹果', '面板', '可穿戴'],
+    'Semi-Conductor': ['半导体', '芯片', '晶圆', '存储', '算力', 'gpu', 'cpu'],
+}
+
+NUMERIC_HINTS = ['多少', '几', '同比', '增长', '收入', '利润', '规模', '市盈率', 'pe', '估值', '金额', '销量', '增速']
+
+
+def _resolve_path(raw_path: str | None, default: Path, project_root: Path) -> Path:
+    if raw_path is None:
+        return default
+    path = Path(raw_path)
+    if not path.is_absolute():
+        path = project_root / path
+    return path.resolve()
+
+
+def _truncate(text: str, limit: int = 220) -> str:
+    compact = ' '.join(text.split())
+    if len(compact) <= limit:
+        return compact
+    return compact[: limit - 3] + '...'
+
+
+def _infer_category(query: str) -> str | None:
+    lowered = query.lower()
+    for category, keywords in CATEGORY_KEYWORDS.items():
+        if any(keyword in lowered for keyword in keywords):
+            return category
+    return None
+
+
+def _extract_title_candidates(query: str) -> list[str]:
+    candidates: list[str] = []
+
+    for match in re.findall(r'《([^》]{2,40})》', query):
+        value = match.strip()
+        if value:
+            candidates.append(value)
+
+    prefix_patterns = [
+        r'([^，。！？；\s]{4,40})里',
+        r'([^，。！？；\s]{4,40})中',
+        r'根据([^，。！？；]{4,40})',
+    ]
+    for pattern in prefix_patterns:
+        match = re.search(pattern, query)
+        if not match:
+            continue
+        value = match.group(1).strip('“”"《》 ')
+        value = re.sub(r'^(根据|关于)', '', value)
+        if len(value) >= 4:
+            candidates.append(value)
+
+    cleaned: list[str] = []
+    seen: set[str] = set()
+    for candidate in candidates:
+        candidate = candidate.strip()
+        if candidate in seen:
+            continue
+        seen.add(candidate)
+        cleaned.append(candidate)
+    return cleaned
+
+
+def _needs_table_boost(query: str) -> bool:
+    lowered = query.lower()
+    return any(hint in lowered for hint in NUMERIC_HINTS)
+
+
+def _apply_rule_boosts(query: str, hits: list[SearchHit], settings) -> list[SearchHit]:
+    if not hits:
+        return hits
+
+    title_candidates = _extract_title_candidates(query)
+    lowered_titles = [title.lower() for title in title_candidates]
+    table_boost_on = _needs_table_boost(query)
+
+    title_docs: set[str] = set()
+    for hit in hits:
+        chunk_text = hit.chunk.text.lower()
+        if any(title in chunk_text for title in lowered_titles):
+            title_docs.add(hit.chunk.doc_id)
+
+    boosted_hits: list[SearchHit] = []
+    for hit in hits:
+        boosted = SearchHit(score=hit.score, chunk=hit.chunk, rerank_score=hit.rerank_score)
+        if table_boost_on and hit.chunk.content_type.startswith('table'):
+            boosted.score += settings.table_boost
+        if title_docs and hit.chunk.doc_id in title_docs:
+            boosted.score += settings.title_boost
+        elif lowered_titles and any(title in hit.chunk.text.lower() for title in lowered_titles):
+            boosted.score += settings.title_boost
+        boosted_hits.append(boosted)
+
+    return sorted(boosted_hits, key=lambda item: item.score, reverse=True)
+
+
+def _hybrid_merge(dense_hits: list[SearchHit], bm25_hits: list[SearchHit], top_k: int, alpha: float) -> list[SearchHit]:
+    doc_map: dict[str, SearchHit] = {}
+
+    def normalized_scores(hits: list[SearchHit]) -> dict[str, float]:
+        if not hits:
+            return {}
+        values = [hit.score for hit in hits]
+        min_v = min(values)
+        max_v = max(values)
+        if max_v - min_v < 1e-8:
+            return {hit.chunk.chunk_id: 1.0 for hit in hits}
+        return {hit.chunk.chunk_id: (hit.score - min_v) / (max_v - min_v) for hit in hits}
+
+    dense_norm = normalized_scores(dense_hits)
+    bm25_norm = normalized_scores(bm25_hits)
+
+    for hit in dense_hits:
+        merged = SearchHit(score=0.0, chunk=hit.chunk)
+        merged.score = alpha * dense_norm.get(hit.chunk.chunk_id, 0.0)
+        doc_map[hit.chunk.chunk_id] = merged
+
+    for hit in bm25_hits:
+        existing = doc_map.get(hit.chunk.chunk_id)
+        if existing is None:
+            existing = SearchHit(score=0.0, chunk=hit.chunk)
+            doc_map[hit.chunk.chunk_id] = existing
+        existing.score += (1 - alpha) * bm25_norm.get(hit.chunk.chunk_id, 0.0)
+
+    merged_hits = sorted(doc_map.values(), key=lambda item: item.score, reverse=True)
+    return merged_hits[:top_k]
+
+
+def _retrieve_hits(query: str, query_vector: list[float], store: LocalVectorIndex, bm25: LocalBM25Retriever, settings, top_k: int, category: str | None) -> list[SearchHit]:
+    retrieval_mode = settings.retrieval_mode.lower()
+    dense_candidate_k = max(top_k, settings.dense_candidate_k, settings.rerank_candidate_k if settings.rerank_enabled else top_k)
+
+    if retrieval_mode == 'dense':
+        hits = store.search(query_vector=query_vector, top_k=dense_candidate_k, category=category)
+    elif retrieval_mode == 'bm25':
+        hits = bm25.search(query=query, top_k=dense_candidate_k, category=category)
+    elif retrieval_mode == 'hybrid':
+        dense_hits = store.search(query_vector=query_vector, top_k=dense_candidate_k, category=category)
+        bm25_hits = bm25.search(query=query, top_k=dense_candidate_k, category=category)
+        hits = _hybrid_merge(dense_hits, bm25_hits, dense_candidate_k, settings.hybrid_alpha)
+    else:
+        raise RuntimeError(f'Unsupported retrieval mode: {settings.retrieval_mode}')
+
+    return _apply_rule_boosts(query, hits, settings)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description='Ask question against the local FinanceRAG index.')
+    parser.add_argument('--query', required=True, help='Question to ask.')
+    parser.add_argument('--top-k', type=int, default=None, help='Final retrieval top-k after reranking.')
+    parser.add_argument('--index-dir', dest='index_dir', default=None, help='Override index directory.')
+    parser.add_argument(
+        '--category',
+        choices=['Software', 'Automobile', 'ELectronic', 'Semi-Conductor'],
+        default=None,
+        help='Optional category filter for retrieval.',
+    )
+    parser.add_argument('--no-rerank', action='store_true', help='Disable reranking for this query.')
+    args = parser.parse_args()
+
+    settings = load_settings()
+    if args.no_rerank and settings.rerank_enabled:
+        settings = replace(settings, rerank_enabled=False)
+    top_k = args.top_k or settings.top_k
+    index_dir = _resolve_path(args.index_dir, settings.index_dir, settings.project_root)
+    category = args.category or _infer_category(args.query)
+
+    embedder = create_embedder(settings)
+    reranker = create_reranker(settings)
+    store = LocalVectorIndex(index_dir=index_dir)
+    chunks = store.load_chunks()
+    bm25 = LocalBM25Retriever(chunks)
+    query_vector = embedder.embed_query(args.query)
+    hits = _retrieve_hits(args.query, query_vector, store, bm25, settings, top_k, category)
+
+    if not hits and category is not None:
+        hits = _retrieve_hits(args.query, query_vector, store, bm25, settings, top_k, None)
+        category = None
+    if reranker is not None and hits:
+        hits = reranker.rerank(args.query, hits)[:top_k]
+    else:
+        hits = hits[:top_k]
+    if not hits:
+        print('No relevant chunks were found.')
+        return
+
+    generator = QwenAnswerGenerator(
+        api_key=settings.dashscope_api_key or '',
+        base_url=settings.dashscope_base_url,
+        model=settings.generation_model,
+        context_char_limit=settings.context_char_limit,
+    )
+    answer = generator.answer(query=args.query, hits=hits)
+
+    print('=' * 72)
+    print('Question')
+    print(args.query)
+    print('=' * 72)
+    print(f'Retrieval Mode: {settings.retrieval_mode}')
+    print('=' * 72)
+    if category:
+        print(f'Category Filter: {category}')
+        print('=' * 72)
+    print(f'Boosts: table={settings.table_boost:.2f} title={settings.title_boost:.2f}')
+    print('=' * 72)
+    if reranker is not None:
+        print(f'Reranker: {settings.rerank_model}')
+        print('=' * 72)
+    print('Answer')
+    print(answer)
+    print('=' * 72)
+    print('Retrieved Chunks')
+    for idx, hit in enumerate(hits, start=1):
+        chunk = hit.chunk
+        extra = f' rerank={hit.rerank_score:.4f}' if hit.rerank_score is not None else ''
+        print(
+            f'[{idx}] score={hit.score:.4f}{extra} '
+            f'category={chunk.category} page={chunk.page_num} '
+            f'type={chunk.content_type} source={chunk.extraction_method} '
+            f'file={Path(chunk.file_path).name}'
+        )
+        print(f'    snippet: {_truncate(chunk.text)}')
+    print('=' * 72)
+
+
+if __name__ == '__main__':
+    main()

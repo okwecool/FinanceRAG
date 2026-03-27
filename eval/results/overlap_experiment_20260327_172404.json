@@ -1,0 +1,107 @@
+{
+  "generated_at": "2026-03-27T17:24:04",
+  "eval_file": "E:\\Project\\RAG_Project\\FinanceRAG\\eval\\eval_queries.jsonl",
+  "embedding_backend": "local",
+  "embedding_model": "E:/Models/bge-base-zh-v1.5",
+  "chunk_size": 512,
+  "overlaps": [
+    0,
+    100,
+    200
+  ],
+  "ks": [
+    1,
+    3,
+    5,
+    10
+  ],
+  "results": [
+    {
+      "chunk_size": 512,
+      "chunk_overlap": 0,
+      "chunk_count": 9735,
+      "dimension": 768,
+      "index_backend": "faiss",
+      "build_seconds": 127.8,
+      "metrics": {
+        "Recall@1": 0.4,
+        "Recall@3": 0.52,
+        "Recall@5": 0.59,
+        "Recall@10": 0.64
+      },
+      "by_question_type": {
+        "summary": {
+          "Recall@1": 0.3733,
+          "Recall@3": 0.48,
+          "Recall@5": 0.5333,
+          "Recall@10": 0.6
+        },
+        "fact": {
+          "Recall@1": 0.48,
+          "Recall@3": 0.64,
+          "Recall@5": 0.76,
+          "Recall@10": 0.76
+        }
+      },
+      "index_dir": "E:\\Project\\RAG_Project\\FinanceRAG\\artifacts\\experiments_overlap\\chunk_512_overlap_0"
+    },
+    {
+      "chunk_size": 512,
+      "chunk_overlap": 100,
+      "chunk_count": 10468,
+      "dimension": 768,
+      "index_backend": "faiss",
+      "build_seconds": 145.53,
+      "metrics": {
+        "Recall@1": 0.46,
+        "Recall@3": 0.57,
+        "Recall@5": 0.62,
+        "Recall@10": 0.65
+      },
+      "by_question_type": {
+        "summary": {
+          "Recall@1": 0.4267,
+          "Recall@3": 0.5333,
+          "Recall@5": 0.56,
+          "Recall@10": 0.6
+        },
+        "fact": {
+          "Recall@1": 0.56,
+          "Recall@3": 0.68,
+          "Recall@5": 0.8,
+          "Recall@10": 0.8
+        }
+      },
+      "index_dir": "E:\\Project\\RAG_Project\\FinanceRAG\\artifacts\\experiments_overlap\\chunk_512_overlap_100"
+    },
+    {
+      "chunk_size": 512,
+      "chunk_overlap": 200,
+      "chunk_count": 11786,
+      "dimension": 768,
+      "index_backend": "faiss",
+      "build_seconds": 168.42,
+      "metrics": {
+        "Recall@1": 0.42,
+        "Recall@3": 0.57,
+        "Recall@5": 0.64,
+        "Recall@10": 0.66
+      },
+      "by_question_type": {
+        "summary": {
+          "Recall@1": 0.4,
+          "Recall@3": 0.52,
+          "Recall@5": 0.5867,
+          "Recall@10": 0.6133
+        },
+        "fact": {
+          "Recall@1": 0.48,
+          "Recall@3": 0.72,
+          "Recall@5": 0.8,
+          "Recall@10": 0.8
+        }
+      },
+      "index_dir": "E:\\Project\\RAG_Project\\FinanceRAG\\artifacts\\experiments_overlap\\chunk_512_overlap_200"
+    }
+  ]
+}
