@@ -17,7 +17,12 @@ CATEGORY_KEYWORDS = {
     'Semi-Conductor': ['半导体', '芯片', '晶圆', '存储', '算力', 'gpu', 'cpu'],
 }
 
-NUMERIC_HINTS = ['多少', '几', '同比', '增长', '收入', '利润', '规模', '市盈率', 'pe', '估值', '金额', '销量', '增速']
+NUMERIC_HINTS = ['多少', '几', '同比', '增长', '收入', '利润', '规模', '市盈率', 'pe', '估值', '金额', '销量', '增速', '交付量', 'eps']
+ENTITY_STOPWORDS = {
+    '根据', '请问', '请', '一下', '分别', '哪些', '多少', '什么', '重点公司', '重点关注公司', '重点公司表', '重点关注公司表',
+    '投资评级表', '盈利预测表', '估值表', '重点公司一览表', '一览表', '公司表', '表中', '表里', '预测表', '销量预测表',
+    '车企销量预测表', '重点公司估值表', '行业研究', '行业投资策略', '年度策略', '行业周报', '主线周报', '周报',
+}
 
 
 def _resolve_path(raw_path: str | None, default: Path, project_root: Path) -> Path:
@@ -77,9 +82,48 @@ def _extract_title_candidates(query: str) -> list[str]:
     return cleaned
 
 
+def _extract_entity_candidates(query: str) -> list[str]:
+    text = re.sub(r'《[^》]+》', ' ', query)
+    text = text.replace('（', '(').replace('）', ')')
+    segments: list[str] = []
+
+    for splitter in ['，', ',', '：', ':']:
+        if splitter in text:
+            segments.append(text.split(splitter)[-1])
+    segments.append(text)
+
+    candidates: list[str] = []
+    for segment in segments:
+        if '的' not in segment:
+            continue
+        prefix = segment.split('的', 1)[0]
+        prefix = re.sub(r'^(根据|请问|请|在|从)', '', prefix).strip()
+        if not prefix:
+            continue
+        normalized = prefix.replace('以及', '、').replace('及', '、').replace('和', '、').replace('与', '、')
+        for token in normalized.split('、'):
+            token = token.strip(' ，。！？；:：()（）[]【】"“”')
+            if len(token) < 2 or len(token) > 20:
+                continue
+            if any(stop in token for stop in ENTITY_STOPWORDS):
+                continue
+            if token not in candidates:
+                candidates.append(token)
+    return candidates
+
+
 def _needs_table_boost(query: str) -> bool:
     lowered = query.lower()
     return any(hint in lowered for hint in NUMERIC_HINTS)
+
+
+def _content_priority(hit: SearchHit) -> int:
+    content_type = hit.chunk.content_type
+    if content_type == 'table_row':
+        return 3
+    if content_type == 'table':
+        return 2
+    return 1
 
 
 def _apply_rule_boosts(query: str, hits: list[SearchHit], settings) -> list[SearchHit]:
@@ -108,6 +152,31 @@ def _apply_rule_boosts(query: str, hits: list[SearchHit], settings) -> list[Sear
         boosted_hits.append(boosted)
 
     return sorted(boosted_hits, key=lambda item: item.score, reverse=True)
+
+
+def _enforce_entity_coverage(query: str, hits: list[SearchHit]) -> list[SearchHit]:
+    entities = _extract_entity_candidates(query)
+    if len(entities) < 2 or not hits:
+        return hits
+
+    selected: list[SearchHit] = []
+    selected_ids: set[str] = set()
+
+    for entity in entities:
+        matched = [hit for hit in hits if entity in hit.chunk.text]
+        if not matched:
+            continue
+        best = max(matched, key=lambda item: (_content_priority(item), item.score))
+        if best.chunk.chunk_id in selected_ids:
+            continue
+        selected.append(best)
+        selected_ids.add(best.chunk.chunk_id)
+
+    if not selected:
+        return hits
+
+    remaining = [hit for hit in hits if hit.chunk.chunk_id not in selected_ids]
+    return selected + remaining
 
 
 def _hybrid_merge(dense_hits: list[SearchHit], bm25_hits: list[SearchHit], top_k: int, alpha: float) -> list[SearchHit]:
@@ -144,7 +213,10 @@ def _hybrid_merge(dense_hits: list[SearchHit], bm25_hits: list[SearchHit], top_k
 
 def _retrieve_hits(query: str, query_vector: list[float], store: LocalVectorIndex, bm25: LocalBM25Retriever, settings, top_k: int, category: str | None) -> list[SearchHit]:
     retrieval_mode = settings.retrieval_mode.lower()
+    entity_candidates = _extract_entity_candidates(query)
     dense_candidate_k = max(top_k, settings.dense_candidate_k, settings.rerank_candidate_k if settings.rerank_enabled else top_k)
+    if len(entity_candidates) >= 2:
+        dense_candidate_k = max(dense_candidate_k, top_k + len(entity_candidates) * 4, 20)
 
     if retrieval_mode == 'dense':
         hits = store.search(query_vector=query_vector, top_k=dense_candidate_k, category=category)
@@ -157,7 +229,9 @@ def _retrieve_hits(query: str, query_vector: list[float], store: LocalVectorInde
     else:
         raise RuntimeError(f'Unsupported retrieval mode: {settings.retrieval_mode}')
 
-    return _apply_rule_boosts(query, hits, settings)
+    hits = _apply_rule_boosts(query, hits, settings)
+    hits = _enforce_entity_coverage(query, hits)
+    return hits
 
 
 def main() -> None:
