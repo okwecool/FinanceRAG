@@ -29,11 +29,12 @@ def main() -> None:
     settings = load_settings()
     pdf_root = _resolve_path(args.pdf_root, settings.pdf_root, settings.project_root)
     index_dir = _resolve_path(args.index_dir, settings.index_dir, settings.project_root)
+    figure_output_root = settings.project_root / 'artifacts' / 'figures'
 
     start = time.time()
     print(f"[1/4] Scanning PDFs from: {pdf_root}")
 
-    chunks = build_corpus(pdf_root, chunk_size=settings.chunk_size, overlap=settings.chunk_overlap)
+    chunks = build_corpus(pdf_root, chunk_size=settings.chunk_size, overlap=settings.chunk_overlap, figure_output_root=figure_output_root)
     if not chunks:
         raise RuntimeError("No text was extracted from the PDFs. Check PDF_ROOT and PDF contents.")
 

@@ -15,6 +15,8 @@ class ChunkRecord:
     content_type: str = "text"
     extraction_method: str = "text"
     table_title: str | None = None
+    figure_caption: str | None = None
+    image_path: str | None = None
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -32,6 +34,8 @@ class ChunkRecord:
             content_type=data.get("content_type", "text"),
             extraction_method=data.get("extraction_method", "text"),
             table_title=data.get("table_title"),
+            figure_caption=data.get("figure_caption"),
+            image_path=data.get("image_path"),
         )
 
 

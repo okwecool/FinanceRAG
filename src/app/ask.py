@@ -18,6 +18,7 @@ CATEGORY_KEYWORDS = {
 }
 
 NUMERIC_HINTS = ['多少', '几', '同比', '增长', '收入', '利润', '规模', '市盈率', 'pe', '估值', '金额', '销量', '增速', '交付量', 'eps']
+FIGURE_HINTS = ['走势', '趋势', '曲线', '图', '图表', '变化', '历史', '历年', '月度', '季度', '年度']
 ENTITY_STOPWORDS = {
     '根据', '请问', '请', '一下', '分别', '哪些', '多少', '什么', '重点公司', '重点关注公司', '重点公司表', '重点关注公司表',
     '投资评级表', '盈利预测表', '估值表', '重点公司一览表', '一览表', '公司表', '表中', '表里', '预测表', '销量预测表',
@@ -117,11 +118,18 @@ def _needs_table_boost(query: str) -> bool:
     return any(hint in lowered for hint in NUMERIC_HINTS)
 
 
+def _needs_figure_boost(query: str) -> bool:
+    lowered = query.lower()
+    return any(hint in lowered for hint in FIGURE_HINTS)
+
+
 def _content_priority(hit: SearchHit) -> int:
     content_type = hit.chunk.content_type
     if content_type == 'table_row':
-        return 3
+        return 4
     if content_type == 'table':
+        return 3
+    if content_type == 'figure':
         return 2
     return 1
 
@@ -133,6 +141,7 @@ def _apply_rule_boosts(query: str, hits: list[SearchHit], settings) -> list[Sear
     title_candidates = _extract_title_candidates(query)
     lowered_titles = [title.lower() for title in title_candidates]
     table_boost_on = _needs_table_boost(query)
+    figure_boost_on = _needs_figure_boost(query)
 
     title_docs: set[str] = set()
     for hit in hits:
@@ -145,6 +154,8 @@ def _apply_rule_boosts(query: str, hits: list[SearchHit], settings) -> list[Sear
         boosted = SearchHit(score=hit.score, chunk=hit.chunk, rerank_score=hit.rerank_score)
         if table_boost_on and hit.chunk.content_type.startswith('table'):
             boosted.score += settings.table_boost
+        if figure_boost_on and hit.chunk.content_type == 'figure':
+            boosted.score += settings.table_boost * 0.85
         if title_docs and hit.chunk.doc_id in title_docs:
             boosted.score += settings.title_boost
         elif lowered_titles and any(title in hit.chunk.text.lower() for title in lowered_titles):
@@ -177,6 +188,24 @@ def _enforce_entity_coverage(query: str, hits: list[SearchHit]) -> list[SearchHi
 
     remaining = [hit for hit in hits if hit.chunk.chunk_id not in selected_ids]
     return selected + remaining
+
+
+def _enforce_figure_presence(query: str, hits: list[SearchHit]) -> list[SearchHit]:
+    if not _needs_figure_boost(query) or not hits:
+        return hits
+
+    best_figure = None
+    for hit in hits:
+        if hit.chunk.content_type == 'figure':
+            best_figure = hit
+            break
+    if best_figure is None:
+        return hits
+    if hits[0].chunk.chunk_id == best_figure.chunk.chunk_id:
+        return hits
+
+    remaining = [hit for hit in hits if hit.chunk.chunk_id != best_figure.chunk.chunk_id]
+    return [best_figure] + remaining
 
 
 def _hybrid_merge(dense_hits: list[SearchHit], bm25_hits: list[SearchHit], top_k: int, alpha: float) -> list[SearchHit]:
@@ -217,6 +246,8 @@ def _retrieve_hits(query: str, query_vector: list[float], store: LocalVectorInde
     dense_candidate_k = max(top_k, settings.dense_candidate_k, settings.rerank_candidate_k if settings.rerank_enabled else top_k)
     if len(entity_candidates) >= 2:
         dense_candidate_k = max(dense_candidate_k, top_k + len(entity_candidates) * 4, 20)
+    if _needs_figure_boost(query):
+        dense_candidate_k = max(dense_candidate_k, top_k + 5, 15)
 
     if retrieval_mode == 'dense':
         hits = store.search(query_vector=query_vector, top_k=dense_candidate_k, category=category)
@@ -231,6 +262,7 @@ def _retrieve_hits(query: str, query_vector: list[float], store: LocalVectorInde
 
     hits = _apply_rule_boosts(query, hits, settings)
     hits = _enforce_entity_coverage(query, hits)
+    hits = _enforce_figure_presence(query, hits)
     return hits
 
 

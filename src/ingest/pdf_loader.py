@@ -1,8 +1,9 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
 
+from src.ingest.figure_extractor import extract_figures_from_page
 from src.ingest.table_extractor import format_table_chunks
 
 
@@ -11,6 +12,7 @@ class PageContent:
     page_num: int
     text: str
     tables: list[tuple[str, str, str | None, str]]
+    figures: list[tuple[str, str, str | None, str]]
 
 
 def ensure_pymupdf() -> None:
@@ -39,7 +41,7 @@ def _extract_tables_from_page(page, page_num: int, page_text: str) -> list[tuple
     return tables
 
 
-def extract_page_contents(pdf_path: Path) -> list[PageContent]:
+def extract_page_contents(pdf_path: Path, figure_output_root: Path | None = None) -> list[PageContent]:
     ensure_pymupdf()
     import fitz
 
@@ -48,8 +50,9 @@ def extract_page_contents(pdf_path: Path) -> list[PageContent]:
         for page_index, page in enumerate(doc, start=1):
             text = page.get_text('text') or ''
             table_texts = _extract_tables_from_page(page, page_index, text)
-            if text.strip() or table_texts:
-                pages.append(PageContent(page_num=page_index, text=text, tables=table_texts))
+            figure_chunks = extract_figures_from_page(page, page_index, pdf_path, figure_output_root) if figure_output_root else []
+            if text.strip() or table_texts or figure_chunks:
+                pages.append(PageContent(page_num=page_index, text=text, tables=table_texts, figures=figure_chunks))
     return pages
 
 
