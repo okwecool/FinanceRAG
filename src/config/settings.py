@@ -48,6 +48,10 @@ class Settings:
     rerank_candidate_k: int
     rerank_batch_size: int
     rerank_max_text_chars: int
+    query_rewrite_enabled: bool
+    query_rewrite_model: str | None
+    query_rewrite_max_queries: int
+    query_rewrite_similarity_threshold: float
 
 
 def load_settings() -> Settings:
@@ -58,6 +62,8 @@ def load_settings() -> Settings:
     index_dir = Path(os.getenv("INDEX_DIR", project_root / "artifacts" / "index")).resolve()
     rerank_enabled = os.getenv("RERANK_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
     rerank_model = os.getenv("RERANK_MODEL") or None
+    query_rewrite_enabled = os.getenv("QUERY_REWRITE_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
+    query_rewrite_model = os.getenv("QUERY_REWRITE_MODEL") or None
 
     return Settings(
         project_root=project_root,
@@ -88,4 +94,8 @@ def load_settings() -> Settings:
         rerank_candidate_k=int(os.getenv("RERANK_CANDIDATE_K", "12")),
         rerank_batch_size=int(os.getenv("RERANK_BATCH_SIZE", "4")),
         rerank_max_text_chars=int(os.getenv("RERANK_MAX_TEXT_CHARS", "1200")),
+        query_rewrite_enabled=query_rewrite_enabled,
+        query_rewrite_model=query_rewrite_model,
+        query_rewrite_max_queries=int(os.getenv("QUERY_REWRITE_MAX_QUERIES", "3")),
+        query_rewrite_similarity_threshold=float(os.getenv("QUERY_REWRITE_SIMILARITY_THRESHOLD", "0.72")),
     )

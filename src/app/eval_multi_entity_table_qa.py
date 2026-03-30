@@ -11,7 +11,7 @@ from pathlib import Path
 from src.app.ask import _infer_category, _resolve_path, _retrieve_hits
 from src.config import load_settings
 from src.generate import QwenAnswerGenerator
-from src.retrieve import LocalBM25Retriever, LocalVectorIndex, create_embedder, create_reranker
+from src.retrieve import LocalBM25Retriever, LocalVectorIndex, create_embedder, create_query_rewriter, create_reranker
 
 
 @dataclass(slots=True)
@@ -134,6 +134,7 @@ def main() -> None:
         samples = samples[: args.max_samples]
     embedder = create_embedder(settings)
     reranker = create_reranker(settings)
+    query_rewriter = create_query_rewriter(settings)
     store = LocalVectorIndex(index_dir=index_dir)
     chunks = store.load_chunks()
     bm25 = LocalBM25Retriever(chunks)
@@ -147,10 +148,9 @@ def main() -> None:
     details: list[dict] = []
     for sample in samples:
         category = _infer_category(sample.query)
-        query_vector = embedder.embed_query(sample.query)
-        hits = _retrieve_hits(sample.query, query_vector, store, bm25, settings, top_k, category)
+        hits, rewrite_plan = _retrieve_hits(sample.query, store, bm25, settings, top_k, category, embedder, query_rewriter)
         if not hits and category is not None:
-            hits = _retrieve_hits(sample.query, query_vector, store, bm25, settings, top_k, None)
+            hits, rewrite_plan = _retrieve_hits(sample.query, store, bm25, settings, top_k, None, embedder, query_rewriter)
             category = None
         if reranker is not None and hits:
             hits = reranker.rerank(sample.query, hits)[:top_k]
@@ -220,6 +220,7 @@ def main() -> None:
                 'answer': answer,
                 'answer_hint': sample.answer_hint,
                 'entity_results': entity_results,
+                'rewrite_queries': rewrite_plan.retrieval_queries if rewrite_plan is not None else [],
             }
         )
 

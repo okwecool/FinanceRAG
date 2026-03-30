@@ -1,6 +1,7 @@
 ﻿from __future__ import annotations
 
 import argparse
+import math
 import re
 from dataclasses import replace
 from pathlib import Path
@@ -8,7 +9,14 @@ from pathlib import Path
 from src.config import load_settings
 from src.generate import QwenAnswerGenerator
 from src.models import SearchHit
-from src.retrieve import LocalBM25Retriever, LocalVectorIndex, create_embedder, create_reranker
+from src.retrieve import (
+    LocalBM25Retriever,
+    LocalVectorIndex,
+    QueryRewritePlan,
+    create_embedder,
+    create_query_rewriter,
+    create_reranker,
+)
 
 CATEGORY_KEYWORDS = {
     'Software': ['软件', '互联网', 'agent', '大模型', 'ai', '应用'],
@@ -19,6 +27,8 @@ CATEGORY_KEYWORDS = {
 
 NUMERIC_HINTS = ['多少', '几', '同比', '增长', '收入', '利润', '规模', '市盈率', 'pe', '估值', '金额', '销量', '增速', '交付量', 'eps']
 FIGURE_HINTS = ['走势', '趋势', '曲线', '图', '图表', '变化', '历史', '历年', '月度', '季度', '年度']
+SUMMARY_HINTS = ['走势', '趋势', '变化', '如何', '怎么看', '主要', '概括', '总结', '原因', '影响', '展望', '判断', '分析']
+FACT_HINTS = ['多少', '几', '分别', '同比', '增长', '收入', '利润', '规模', '市盈率', 'pe', 'eps', '交付量', '销量', '股价', '金额']
 ENTITY_STOPWORDS = {
     '根据', '请问', '请', '一下', '分别', '哪些', '多少', '什么', '重点公司', '重点关注公司', '重点公司表', '重点关注公司表',
     '投资评级表', '盈利预测表', '估值表', '重点公司一览表', '一览表', '公司表', '表中', '表里', '预测表', '销量预测表',
@@ -123,6 +133,17 @@ def _needs_figure_boost(query: str) -> bool:
     return any(hint in lowered for hint in FIGURE_HINTS)
 
 
+def _should_enable_query_rewrite(query: str) -> bool:
+    lowered = query.lower()
+    has_summary_hint = any(hint in lowered for hint in SUMMARY_HINTS)
+    has_fact_hint = any(hint in lowered for hint in FACT_HINTS)
+    if has_summary_hint and not has_fact_hint:
+        return True
+    if any(hint in lowered for hint in ['走势', '趋势', '变化', '怎么看']):
+        return True
+    return False
+
+
 def _content_priority(hit: SearchHit) -> int:
     content_type = hit.chunk.content_type
     if content_type == 'table_row':
@@ -132,6 +153,17 @@ def _content_priority(hit: SearchHit) -> int:
     if content_type == 'figure':
         return 2
     return 1
+
+
+def _cosine_similarity(vec_a: list[float], vec_b: list[float]) -> float:
+    if not vec_a or not vec_b or len(vec_a) != len(vec_b):
+        return 0.0
+    dot = sum(a * b for a, b in zip(vec_a, vec_b))
+    norm_a = math.sqrt(sum(a * a for a in vec_a))
+    norm_b = math.sqrt(sum(b * b for b in vec_b))
+    if norm_a == 0 or norm_b == 0:
+        return 0.0
+    return dot / (norm_a * norm_b)
 
 
 def _apply_rule_boosts(query: str, hits: list[SearchHit], settings) -> list[SearchHit]:
@@ -240,7 +272,7 @@ def _hybrid_merge(dense_hits: list[SearchHit], bm25_hits: list[SearchHit], top_k
     return merged_hits[:top_k]
 
 
-def _retrieve_hits(query: str, query_vector: list[float], store: LocalVectorIndex, bm25: LocalBM25Retriever, settings, top_k: int, category: str | None) -> list[SearchHit]:
+def _retrieve_hits_single(query: str, query_vector: list[float], store: LocalVectorIndex, bm25: LocalBM25Retriever, settings, top_k: int, category: str | None) -> list[SearchHit]:
     retrieval_mode = settings.retrieval_mode.lower()
     entity_candidates = _extract_entity_candidates(query)
     dense_candidate_k = max(top_k, settings.dense_candidate_k, settings.rerank_candidate_k if settings.rerank_enabled else top_k)
@@ -266,6 +298,64 @@ def _retrieve_hits(query: str, query_vector: list[float], store: LocalVectorInde
     return hits
 
 
+def _build_rewrite_plan(query: str, embedder, query_rewriter, settings) -> QueryRewritePlan | None:
+    if query_rewriter is None:
+        return None
+
+    try:
+        plan = query_rewriter.rewrite(query)
+    except Exception:
+        return None
+    if not plan.need_expansion or not plan.retrieval_queries:
+        return plan
+
+    original_vector = embedder.embed_query(query)
+    accepted_queries: list[str] = []
+    for candidate in plan.retrieval_queries:
+        candidate_vector = embedder.embed_query(candidate)
+        similarity = _cosine_similarity(original_vector, candidate_vector)
+        if similarity >= settings.query_rewrite_similarity_threshold and candidate not in accepted_queries:
+            accepted_queries.append(candidate)
+
+    return QueryRewritePlan(
+        need_expansion=bool(accepted_queries),
+        intent=plan.intent,
+        entities=plan.entities,
+        time_refs=plan.time_refs,
+        metrics=plan.metrics,
+        retrieval_queries=accepted_queries,
+    )
+
+
+def _merge_hits_by_query(query_hits: list[tuple[str, list[SearchHit]]], top_k: int) -> list[SearchHit]:
+    merged: dict[str, SearchHit] = {}
+    for query_index, (_, hits) in enumerate(query_hits):
+        decay = 1.0 if query_index == 0 else 0.97
+        for rank, hit in enumerate(hits):
+            adjusted_score = hit.score * decay - rank * 1e-4
+            existing = merged.get(hit.chunk.chunk_id)
+            if existing is None or adjusted_score > existing.score:
+                merged[hit.chunk.chunk_id] = SearchHit(score=adjusted_score, chunk=hit.chunk, rerank_score=hit.rerank_score)
+    return sorted(merged.values(), key=lambda item: item.score, reverse=True)[:top_k]
+
+
+def _retrieve_hits(query: str, store: LocalVectorIndex, bm25: LocalBM25Retriever, settings, top_k: int, category: str | None, embedder, query_rewriter=None) -> tuple[list[SearchHit], QueryRewritePlan | None]:
+    active_rewriter = query_rewriter if _should_enable_query_rewrite(query) else None
+    rewrite_plan = _build_rewrite_plan(query, embedder, active_rewriter, settings)
+    retrieval_queries = [query]
+    if rewrite_plan is not None:
+        retrieval_queries.extend(rewrite_plan.retrieval_queries)
+
+    query_hits: list[tuple[str, list[SearchHit]]] = []
+    for retrieval_query in retrieval_queries:
+        query_vector = embedder.embed_query(retrieval_query)
+        hits = _retrieve_hits_single(retrieval_query, query_vector, store, bm25, settings, top_k, category)
+        query_hits.append((retrieval_query, hits))
+
+    merged_hits = _merge_hits_by_query(query_hits, top_k=max(top_k, settings.dense_candidate_k))
+    return merged_hits, rewrite_plan
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description='Ask question against the local FinanceRAG index.')
     parser.add_argument('--query', required=True, help='Question to ask.')
@@ -288,15 +378,15 @@ def main() -> None:
     category = args.category or _infer_category(args.query)
 
     embedder = create_embedder(settings)
+    query_rewriter = create_query_rewriter(settings)
     reranker = create_reranker(settings)
     store = LocalVectorIndex(index_dir=index_dir)
     chunks = store.load_chunks()
     bm25 = LocalBM25Retriever(chunks)
-    query_vector = embedder.embed_query(args.query)
-    hits = _retrieve_hits(args.query, query_vector, store, bm25, settings, top_k, category)
+    hits, rewrite_plan = _retrieve_hits(args.query, store, bm25, settings, top_k, category, embedder, query_rewriter)
 
     if not hits and category is not None:
-        hits = _retrieve_hits(args.query, query_vector, store, bm25, settings, top_k, None)
+        hits, rewrite_plan = _retrieve_hits(args.query, store, bm25, settings, top_k, None, embedder, query_rewriter)
         category = None
     if reranker is not None and hits:
         hits = reranker.rerank(args.query, hits)[:top_k]
@@ -322,6 +412,11 @@ def main() -> None:
     print('=' * 72)
     if category:
         print(f'Category Filter: {category}')
+        print('=' * 72)
+    if rewrite_plan is not None and rewrite_plan.retrieval_queries:
+        print('Rewrite Queries')
+        for item in rewrite_plan.retrieval_queries:
+            print(f'- {item}')
         print('=' * 72)
     print(f'Boosts: table={settings.table_boost:.2f} title={settings.title_boost:.2f}')
     print('=' * 72)

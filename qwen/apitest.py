@@ -6,7 +6,7 @@ from imageloader import image_to_base64_url
 
 
 client = OpenAI(
-    api_key=os.getenv("DASHSCOPE_API_KEY"),
+    api_key="sk-176c65c6726b4c96a10e6f7028bf2b3b",
     base_url=os.getenv("DASHSCOPE_BASE_URL", "https://dashscope.aliyuncs.com/compatible-mode/v1"),
 )
 
@@ -38,7 +38,7 @@ messages = [{"role": "user", "content": "不需要任何过程，告诉我1+1的
 # ]
 
 completion = client.chat.completions.create(
-    model="qwen3.5-plus",  # 您可以按需更换为其它深度思考模型
+    model="qwen3-4b",  # 您可以按需更换为其它深度思考模型
     messages=messages,
     extra_body={"enable_thinking": False},  # 开启思考过程并包含使用统计
     stream=True,

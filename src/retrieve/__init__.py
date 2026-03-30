@@ -7,6 +7,7 @@ from .embedder import (
     create_reranker,
 )
 from .index_store import LocalVectorIndex
+from .query_rewriter import QueryRewritePlan, SemanticQueryRewriter, create_query_rewriter
 
 __all__ = [
     "DashScopeEmbedder",
@@ -14,6 +15,9 @@ __all__ = [
     "LocalCrossEncoderReranker",
     "LocalSentenceTransformerEmbedder",
     "LocalVectorIndex",
+    "QueryRewritePlan",
+    "SemanticQueryRewriter",
     "create_embedder",
+    "create_query_rewriter",
     "create_reranker",
 ]
