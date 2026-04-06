@@ -42,6 +42,11 @@ class Settings:
     hybrid_alpha: float
     table_boost: float
     title_boost: float
+    ocr_enabled: bool
+    ocr_backend: str
+    ocr_min_text_chars: int
+    ocr_lang: str
+    ocr_tesseract_cmd: str | None
     rerank_enabled: bool
     rerank_model: str | None
     rerank_device: str
@@ -60,10 +65,12 @@ def load_settings() -> Settings:
 
     pdf_root = Path(os.getenv("PDF_ROOT", project_root / "pdfs")).resolve()
     index_dir = Path(os.getenv("INDEX_DIR", project_root / "artifacts" / "index")).resolve()
+    ocr_enabled = os.getenv("OCR_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
     rerank_enabled = os.getenv("RERANK_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
     rerank_model = os.getenv("RERANK_MODEL") or None
     query_rewrite_enabled = os.getenv("QUERY_REWRITE_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
     query_rewrite_model = os.getenv("QUERY_REWRITE_MODEL") or None
+    ocr_tesseract_cmd = os.getenv("OCR_TESSERACT_CMD") or None
 
     return Settings(
         project_root=project_root,
@@ -88,6 +95,11 @@ def load_settings() -> Settings:
         hybrid_alpha=float(os.getenv("HYBRID_ALPHA", "0.5")),
         table_boost=float(os.getenv("TABLE_BOOST", "0.18")),
         title_boost=float(os.getenv("TITLE_BOOST", "0.22")),
+        ocr_enabled=ocr_enabled,
+        ocr_backend=os.getenv("OCR_BACKEND", "tesseract"),
+        ocr_min_text_chars=int(os.getenv("OCR_MIN_TEXT_CHARS", "80")),
+        ocr_lang=os.getenv("OCR_LANG", "chi_sim+eng"),
+        ocr_tesseract_cmd=ocr_tesseract_cmd,
         rerank_enabled=rerank_enabled,
         rerank_model=rerank_model,
         rerank_device=os.getenv("RERANK_DEVICE", "auto"),

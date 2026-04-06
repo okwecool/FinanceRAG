@@ -1,10 +1,10 @@
 # folders
 __pycache__/
 artifacts/
-pdfs/
 eval/results/
 
 # files
 *.pyc
+*.pdf
 .env
 # patch-probe

@@ -34,12 +34,23 @@ def main() -> None:
     start = time.time()
     print(f"[1/4] Scanning PDFs from: {pdf_root}")
 
-    chunks = build_corpus(pdf_root, chunk_size=settings.chunk_size, overlap=settings.chunk_overlap, figure_output_root=figure_output_root)
+    chunks = build_corpus(
+        pdf_root,
+        chunk_size=settings.chunk_size,
+        overlap=settings.chunk_overlap,
+        figure_output_root=figure_output_root,
+        ocr_enabled=settings.ocr_enabled,
+        ocr_backend=settings.ocr_backend,
+        ocr_min_text_chars=settings.ocr_min_text_chars,
+        ocr_lang=settings.ocr_lang,
+        ocr_tesseract_cmd=settings.ocr_tesseract_cmd,
+    )
     if not chunks:
         raise RuntimeError("No text was extracted from the PDFs. Check PDF_ROOT and PDF contents.")
 
-    counts = Counter(chunk.content_type for chunk in chunks)
-    print(f"[2/4] Extracted {len(chunks)} chunks. content_types={dict(counts)}")
+    content_type_counts = Counter(chunk.content_type for chunk in chunks)
+    extraction_method_counts = Counter(chunk.extraction_method for chunk in chunks)
+    print(f"[2/4] Extracted {len(chunks)} chunks. content_types={dict(content_type_counts)} extraction_methods={dict(extraction_method_counts)}")
 
     embedder = create_embedder(settings)
     vectors = embedder.embed_texts(chunk.text for chunk in chunks)
@@ -53,7 +64,18 @@ def main() -> None:
     elapsed = time.time() - start
 
     print("[4/4] Index build finished.")
-    print(json.dumps({"elapsed_seconds": round(elapsed, 2), "content_type_counts": dict(counts), **manifest}, ensure_ascii=False, indent=2))
+    print(
+        json.dumps(
+            {
+                "elapsed_seconds": round(elapsed, 2),
+                "content_type_counts": dict(content_type_counts),
+                "extraction_method_counts": dict(extraction_method_counts),
+                **manifest,
+            },
+            ensure_ascii=False,
+            indent=2,
+        )
+    )
 
 
 if __name__ == "__main__":

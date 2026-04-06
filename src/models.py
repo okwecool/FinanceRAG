@@ -17,6 +17,7 @@ class ChunkRecord:
     table_title: str | None = None
     figure_caption: str | None = None
     image_path: str | None = None
+    ocr_confidence: float | None = None
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -36,6 +37,7 @@ class ChunkRecord:
             table_title=data.get("table_title"),
             figure_caption=data.get("figure_caption"),
             image_path=data.get("image_path"),
+            ocr_confidence=data.get("ocr_confidence"),
         )
 
 
