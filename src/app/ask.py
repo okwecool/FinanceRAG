@@ -6,6 +6,14 @@ import re
 from dataclasses import replace
 from pathlib import Path
 
+from src.app.session_state import (
+    clear_conversation_state,
+    extract_metric_candidates,
+    extract_time_refs,
+    load_conversation_state,
+    merge_state,
+    save_conversation_state,
+)
 from src.config import load_settings
 from src.generate import QwenAnswerGenerator
 from src.models import SearchHit
@@ -29,6 +37,7 @@ NUMERIC_HINTS = ['多少', '几', '同比', '增长', '收入', '利润', '规�
 FIGURE_HINTS = ['走势', '趋势', '曲线', '图', '图表', '变化', '历史', '历年', '月度', '季度', '年度']
 SUMMARY_HINTS = ['走势', '趋势', '变化', '如何', '怎么看', '主要', '概括', '总结', '原因', '影响', '展望', '判断', '分析']
 FACT_HINTS = ['多少', '几', '分别', '同比', '增长', '收入', '利润', '规模', '市盈率', 'pe', 'eps', '交付量', '销量', '股价', '金额']
+FOLLOW_UP_HINTS = ['那', '那么', '还有', '另外', '对应', '同比', '增速', '增长', '今年', '明年', '后年']
 ENTITY_STOPWORDS = {
     '根据', '请问', '请', '一下', '分别', '哪些', '多少', '什么', '重点公司', '重点关注公司', '重点公司表', '重点关注公司表',
     '投资评级表', '盈利预测表', '估值表', '重点公司一览表', '一览表', '公司表', '表中', '表里', '预测表', '销量预测表',
@@ -144,6 +153,60 @@ def _should_enable_query_rewrite(query: str) -> bool:
     return False
 
 
+def _looks_like_follow_up(query: str) -> bool:
+    lowered = query.lower()
+    if any(hint in lowered for hint in FOLLOW_UP_HINTS):
+        return True
+    return len(query.strip()) <= 12
+
+
+def _build_conversation_summary(state) -> str | None:
+    if state is None:
+        return None
+    parts: list[str] = []
+    if state.topic_summary:
+        parts.append(state.topic_summary)
+    if state.last_answer_summary:
+        parts.append(f'上轮结论={state.last_answer_summary}')
+    if state.resolved_facts:
+        parts.append(f'已确认事实={"；".join(state.resolved_facts[:3])}')
+    if state.open_questions:
+        parts.append(f'待解决={"；".join(state.open_questions[:2])}')
+    return '；'.join(parts) if parts else None
+
+
+def _build_session_augmented_query(query: str, state) -> tuple[str, str | None]:
+    conversation_summary = _build_conversation_summary(state)
+    if state is None:
+        return query, conversation_summary
+
+    explicit_entities = _extract_entity_candidates(query)
+    explicit_metrics = extract_metric_candidates(query)
+    explicit_time_refs = extract_time_refs(query)
+    follow_up = _looks_like_follow_up(query)
+    additions: list[str] = []
+
+    if (follow_up or not explicit_entities) and state.entities and not explicit_entities:
+        additions.extend(state.entities[:4])
+    if (follow_up or not explicit_metrics) and state.metrics and not explicit_metrics:
+        additions.extend(state.metrics[:3])
+    if follow_up and state.time_refs and not explicit_time_refs:
+        additions.extend(state.time_refs[:3])
+
+    if not additions:
+        return query, conversation_summary
+
+    unique_additions: list[str] = []
+    lowered_query = query.lower()
+    for item in additions:
+        if item.lower() in lowered_query or item in unique_additions:
+            continue
+        unique_additions.append(item)
+    if not unique_additions:
+        return query, conversation_summary
+    return f"{query} {' '.join(unique_additions)}", conversation_summary
+
+
 def _content_priority(hit: SearchHit) -> int:
     content_type = hit.chunk.content_type
     if content_type == 'table_row':
@@ -197,8 +260,24 @@ def _apply_rule_boosts(query: str, hits: list[SearchHit], settings) -> list[Sear
     return sorted(boosted_hits, key=lambda item: item.score, reverse=True)
 
 
-def _enforce_entity_coverage(query: str, hits: list[SearchHit]) -> list[SearchHit]:
+def _merge_entity_candidates(query: str, extra_entities: list[str] | None = None) -> list[str]:
     entities = _extract_entity_candidates(query)
+    for item in extra_entities or []:
+        if item and item not in entities:
+            entities.append(item)
+    return entities
+
+
+def _entity_match_score(hit: SearchHit, entity: str, time_refs: list[str] | None = None, metrics: list[str] | None = None) -> tuple[int, int, int, float]:
+    text = hit.chunk.text
+    has_entity = entity in text
+    has_time = any(time_ref in text for time_ref in (time_refs or []))
+    has_metric = any(metric in text for metric in (metrics or []))
+    return (1 if has_entity else 0, 1 if has_time else 0, 1 if has_metric else 0, _content_priority(hit) + hit.score)
+
+
+def _enforce_entity_coverage(query: str, hits: list[SearchHit], extra_entities: list[str] | None = None, preferred_time_refs: list[str] | None = None, preferred_metrics: list[str] | None = None) -> list[SearchHit]:
+    entities = _merge_entity_candidates(query, extra_entities)
     if len(entities) < 2 or not hits:
         return hits
 
@@ -209,7 +288,7 @@ def _enforce_entity_coverage(query: str, hits: list[SearchHit]) -> list[SearchHi
         matched = [hit for hit in hits if entity in hit.chunk.text]
         if not matched:
             continue
-        best = max(matched, key=lambda item: (_content_priority(item), item.score))
+        best = max(matched, key=lambda item: _entity_match_score(item, entity, preferred_time_refs, preferred_metrics))
         if best.chunk.chunk_id in selected_ids:
             continue
         selected.append(best)
@@ -272,9 +351,9 @@ def _hybrid_merge(dense_hits: list[SearchHit], bm25_hits: list[SearchHit], top_k
     return merged_hits[:top_k]
 
 
-def _retrieve_hits_single(query: str, query_vector: list[float], store: LocalVectorIndex, bm25: LocalBM25Retriever, settings, top_k: int, category: str | None) -> list[SearchHit]:
+def _retrieve_hits_single(query: str, query_vector: list[float], store: LocalVectorIndex, bm25: LocalBM25Retriever, settings, top_k: int, category: str | None, extra_entities: list[str] | None = None, preferred_time_refs: list[str] | None = None, preferred_metrics: list[str] | None = None) -> list[SearchHit]:
     retrieval_mode = settings.retrieval_mode.lower()
-    entity_candidates = _extract_entity_candidates(query)
+    entity_candidates = _merge_entity_candidates(query, extra_entities)
     dense_candidate_k = max(top_k, settings.dense_candidate_k, settings.rerank_candidate_k if settings.rerank_enabled else top_k)
     if len(entity_candidates) >= 2:
         dense_candidate_k = max(dense_candidate_k, top_k + len(entity_candidates) * 4, 20)
@@ -293,7 +372,7 @@ def _retrieve_hits_single(query: str, query_vector: list[float], store: LocalVec
         raise RuntimeError(f'Unsupported retrieval mode: {settings.retrieval_mode}')
 
     hits = _apply_rule_boosts(query, hits, settings)
-    hits = _enforce_entity_coverage(query, hits)
+    hits = _enforce_entity_coverage(query, hits, extra_entities, preferred_time_refs, preferred_metrics)
     hits = _enforce_figure_presence(query, hits)
     return hits
 
@@ -339,7 +418,7 @@ def _merge_hits_by_query(query_hits: list[tuple[str, list[SearchHit]]], top_k: i
     return sorted(merged.values(), key=lambda item: item.score, reverse=True)[:top_k]
 
 
-def _retrieve_hits(query: str, store: LocalVectorIndex, bm25: LocalBM25Retriever, settings, top_k: int, category: str | None, embedder, query_rewriter=None) -> tuple[list[SearchHit], QueryRewritePlan | None]:
+def _retrieve_hits(query: str, store: LocalVectorIndex, bm25: LocalBM25Retriever, settings, top_k: int, category: str | None, embedder, query_rewriter=None, extra_entities: list[str] | None = None, preferred_time_refs: list[str] | None = None, preferred_metrics: list[str] | None = None) -> tuple[list[SearchHit], QueryRewritePlan | None]:
     active_rewriter = query_rewriter if _should_enable_query_rewrite(query) else None
     rewrite_plan = _build_rewrite_plan(query, embedder, active_rewriter, settings)
     retrieval_queries = [query]
@@ -349,7 +428,7 @@ def _retrieve_hits(query: str, store: LocalVectorIndex, bm25: LocalBM25Retriever
     query_hits: list[tuple[str, list[SearchHit]]] = []
     for retrieval_query in retrieval_queries:
         query_vector = embedder.embed_query(retrieval_query)
-        hits = _retrieve_hits_single(retrieval_query, query_vector, store, bm25, settings, top_k, category)
+        hits = _retrieve_hits_single(retrieval_query, query_vector, store, bm25, settings, top_k, category, extra_entities=extra_entities, preferred_time_refs=preferred_time_refs, preferred_metrics=preferred_metrics)
         query_hits.append((retrieval_query, hits))
 
     merged_hits = _merge_hits_by_query(query_hits, top_k=max(top_k, settings.dense_candidate_k))
@@ -368,6 +447,8 @@ def main() -> None:
         help='Optional category filter for retrieval.',
     )
     parser.add_argument('--no-rerank', action='store_true', help='Disable reranking for this query.')
+    parser.add_argument('--session-id', default=None, help='Optional session id for multi-turn structured cache.')
+    parser.add_argument('--reset-session', action='store_true', help='Reset the structured cache before answering.')
     args = parser.parse_args()
 
     settings = load_settings()
@@ -383,10 +464,21 @@ def main() -> None:
     store = LocalVectorIndex(index_dir=index_dir)
     chunks = store.load_chunks()
     bm25 = LocalBM25Retriever(chunks)
-    hits, rewrite_plan = _retrieve_hits(args.query, store, bm25, settings, top_k, category, embedder, query_rewriter)
+
+    session_state = None
+    if args.session_id:
+        if args.reset_session:
+            clear_conversation_state(settings.session_dir, args.session_id)
+        session_state = load_conversation_state(settings.session_dir, args.session_id)
+
+    retrieval_query, conversation_summary = _build_session_augmented_query(args.query, session_state)
+    session_entities = session_state.entities if session_state is not None else None
+    preferred_time_refs = extract_time_refs(args.query) or (session_state.time_refs if session_state is not None and _looks_like_follow_up(args.query) else None)
+    preferred_metrics = extract_metric_candidates(args.query) or (session_state.metrics if session_state is not None and _looks_like_follow_up(args.query) else None)
+    hits, rewrite_plan = _retrieve_hits(retrieval_query, store, bm25, settings, top_k, category, embedder, query_rewriter, extra_entities=session_entities, preferred_time_refs=preferred_time_refs, preferred_metrics=preferred_metrics)
 
     if not hits and category is not None:
-        hits, rewrite_plan = _retrieve_hits(args.query, store, bm25, settings, top_k, None, embedder, query_rewriter)
+        hits, rewrite_plan = _retrieve_hits(retrieval_query, store, bm25, settings, top_k, None, embedder, query_rewriter, extra_entities=session_entities, preferred_time_refs=preferred_time_refs, preferred_metrics=preferred_metrics)
         category = None
     if reranker is not None and hits:
         hits = reranker.rerank(args.query, hits)[:top_k]
@@ -402,7 +494,29 @@ def main() -> None:
         model=settings.generation_model,
         context_char_limit=settings.context_char_limit,
     )
-    answer = generator.answer(query=args.query, hits=hits)
+    answer = generator.answer(query=args.query, hits=hits, conversation_summary=conversation_summary)
+
+    if args.session_id:
+        entities = _extract_entity_candidates(args.query)
+        metrics = extract_metric_candidates(args.query)
+        time_refs = extract_time_refs(args.query)
+        if not entities and session_state is not None and _looks_like_follow_up(args.query):
+            entities = session_state.entities
+        if not metrics and session_state is not None and _looks_like_follow_up(args.query):
+            metrics = session_state.metrics
+        if not time_refs and session_state is not None and _looks_like_follow_up(args.query):
+            time_refs = session_state.time_refs
+        updated_state = merge_state(
+            session_state,
+            session_id=args.session_id,
+            category=category,
+            query=args.query,
+            entities=entities,
+            metrics=metrics,
+            time_refs=time_refs,
+            answer=answer,
+        )
+        save_conversation_state(settings.session_dir, updated_state)
 
     print('=' * 72)
     print('Question')
@@ -412,6 +526,11 @@ def main() -> None:
     print('=' * 72)
     if category:
         print(f'Category Filter: {category}')
+        print('=' * 72)
+    if args.session_id:
+        print(f'Session: {args.session_id}')
+        if retrieval_query != args.query:
+            print(f'Contextual Query: {retrieval_query}')
         print('=' * 72)
     if rewrite_plan is not None and rewrite_plan.retrieval_queries:
         print('Rewrite Queries')

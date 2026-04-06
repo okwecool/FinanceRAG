@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 from pathlib import Path
 
@@ -6,17 +6,17 @@ from src.models import SearchHit
 from src.retrieve.embedder import ensure_openai
 
 SYS_PROMPT = (
-    "\u4f60\u662f\u4e00\u4e2a\u91d1\u878d\u7814\u62a5\u95ee\u7b54\u52a9\u624b\u3002"
-    "\u53ea\u80fd\u57fa\u4e8e\u63d0\u4f9b\u7684\u68c0\u7d22\u8bc1\u636e\u56de\u7b54\uff0c\u4e0d\u80fd\u8865\u5145\u8bc1\u636e\u4e4b\u5916\u7684\u4e8b\u5b9e\u3002"
-    "\u5982\u679c\u8bc1\u636e\u4e0d\u8db3\uff0c\u8bf7\u660e\u786e\u56de\u7b54\uff1a\u6839\u636e\u5f53\u524d\u68c0\u7d22\u5230\u7684\u8d44\u6599\uff0c\u6682\u65f6\u65e0\u6cd5\u786e\u8ba4\u3002"
-    "\u5982\u679c\u95ee\u9898\u6d89\u53ca\u591a\u4e2a\u516c\u53f8\u3001\u591a\u4e2a\u4e3b\u4f53\u6216\u2018\u5206\u522b\u662f\u591a\u5c11\u2019\uff0c\u5fc5\u987b\u9010\u4e2a\u6838\u5bf9\u68c0\u7d22\u8bc1\u636e\uff0c\u4e0d\u8981\u9057\u6f0f\u5df2\u51fa\u73b0\u7684\u660e\u786e\u6570\u503c\u3002"
-    "\u5982\u679c\u8bc1\u636e\u91cc\u51fa\u73b0\u4e86\u8868\u683c\u884c\u6216\u7ed3\u6784\u5316\u952e\u503c\u5bf9\uff0c\u5e94\u4f18\u5148\u62bd\u53d6\u5176\u4e2d\u7684\u6570\u503c\uff0c\u4e0d\u8981\u56e0\u4e3a\u8868\u683c\u6765\u81ea\u540c\u4e00\u9875\u5c31\u5ffd\u7565\u540e\u7eed\u8bc1\u636e\u3002"
-    "\u5148\u7ed9\u51fa\u7b80\u6d01\u7ed3\u8bba\uff0c\u518d\u7ed9\u51fa2\u52304\u6761\u4f9d\u636e\u3002"
-    "\u6700\u540e\u5355\u72ec\u8f93\u51fa\u4e00\u884c\u2018\u5f15\u7528\u6765\u6e90\uff1a\u2019\uff0c\u5217\u51fa\u4f60\u5b9e\u9645\u4f7f\u7528\u7684\u6587\u4ef6\u540d\u548c\u9875\u7801\u3002"
+    "你是一个金融研报问答助手。"
+    "只能基于提供的检索证据回答，不能补充证据之外的事实。"
+    "如果证据不足，请明确回答：根据当前检索到的资料，暂时无法确认。"
+    "如果问题涉及多个公司、多个主体或‘分别是多少’，必须逐个核对检索证据，不要遗漏已出现的明确数值。"
+    "如果证据里出现了表格行或结构化键值对，应优先抽取其中的数值，不要因为表格来自同一页就忽略后续证据。"
+    "先给出简洁结论，再给出2到4条依据。"
+    "最后单独输出一行‘引用来源：’，列出你实际使用的文件名和页码。"
 )
 
 USER_SUFFIX = (
-    "\u8bf7\u4e25\u683c\u57fa\u4e8e\u68c0\u7d22\u8bc1\u636e\u4f5c\u7b54\uff0c\u4e0d\u8981\u5f15\u5165\u8bc1\u636e\u4e4b\u5916\u7684\u4fe1\u606f\u3002"
+    "请严格基于检索证据作答，不要引入证据之外的信息。"
 )
 
 
@@ -32,13 +32,14 @@ class QwenAnswerGenerator:
         self.model = model
         self.context_char_limit = context_char_limit
 
-    def answer(self, query: str, hits: list[SearchHit]) -> str:
+    def answer(self, query: str, hits: list[SearchHit], conversation_summary: str | None = None) -> str:
         context = self._build_context(hits)
+        conversation_block = f"会话摘要：{conversation_summary}\n\n" if conversation_summary else ""
         messages = [
             {"role": "system", "content": SYS_PROMPT},
             {
                 "role": "user",
-                "content": f"\u95ee\u9898\uff1a{query}\n\n\u68c0\u7d22\u8bc1\u636e\uff1a\n{context}\n\n{USER_SUFFIX}",
+                "content": f"{conversation_block}问题：{query}\n\n检索证据：\n{context}\n\n{USER_SUFFIX}",
             },
         ]
 
@@ -73,13 +74,13 @@ class QwenAnswerGenerator:
             snippet_limit = 1200 if is_table_like else 900
             snippet = chunk.text[: min(len(chunk.text), snippet_limit)]
             block = (
-                f"[\u8bc1\u636e {idx}]\n"
-                f"\u6587\u4ef6: {Path(chunk.file_path).name}\n"
-                f"\u5206\u7c7b: {chunk.category}\n"
-                f"\u9875\u7801: {chunk.page_num}\n"
-                f"\u7c7b\u578b: {chunk.content_type}\n"
-                f"\u76f8\u4f3c\u5ea6: {hit.score:.4f}\n"
-                f"\u5185\u5bb9: {snippet}\n"
+                f"[证据 {idx}]\n"
+                f"文件: {Path(chunk.file_path).name}\n"
+                f"分类: {chunk.category}\n"
+                f"页码: {chunk.page_num}\n"
+                f"类型: {chunk.content_type}\n"
+                f"相似度: {hit.score:.4f}\n"
+                f"内容: {snippet}\n"
             )
             if len(block) > remaining:
                 break

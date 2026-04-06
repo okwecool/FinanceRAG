@@ -26,6 +26,7 @@ class Settings:
     project_root: Path
     pdf_root: Path
     index_dir: Path
+    session_dir: Path
     dashscope_api_key: str | None
     dashscope_base_url: str
     embedding_backend: str
@@ -65,6 +66,7 @@ def load_settings() -> Settings:
 
     pdf_root = Path(os.getenv("PDF_ROOT", project_root / "pdfs")).resolve()
     index_dir = Path(os.getenv("INDEX_DIR", project_root / "artifacts" / "index")).resolve()
+    session_dir = Path(os.getenv("SESSION_DIR", project_root / "artifacts" / "sessions")).resolve()
     ocr_enabled = os.getenv("OCR_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
     rerank_enabled = os.getenv("RERANK_ENABLED", "false").strip().lower() in {"1", "true", "yes", "on"}
     rerank_model = os.getenv("RERANK_MODEL") or None
@@ -76,6 +78,7 @@ def load_settings() -> Settings:
         project_root=project_root,
         pdf_root=pdf_root,
         index_dir=index_dir,
+        session_dir=session_dir,
         dashscope_api_key=os.getenv("DASHSCOPE_API_KEY"),
         dashscope_base_url=os.getenv(
             "DASHSCOPE_BASE_URL",
