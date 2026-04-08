@@ -6,6 +6,7 @@ import re
 from dataclasses import replace
 from pathlib import Path
 
+from src.app.query_frame import build_query_frame, looks_like_follow_up
 from src.app.session_state import (
     clear_conversation_state,
     extract_metric_candidates,
@@ -153,58 +154,24 @@ def _should_enable_query_rewrite(query: str) -> bool:
     return False
 
 
-def _looks_like_follow_up(query: str) -> bool:
-    lowered = query.lower()
-    if any(hint in lowered for hint in FOLLOW_UP_HINTS):
-        return True
-    return len(query.strip()) <= 12
-
-
-def _build_conversation_summary(state) -> str | None:
-    if state is None:
-        return None
-    parts: list[str] = []
-    if state.topic_summary:
-        parts.append(state.topic_summary)
-    if state.last_answer_summary:
-        parts.append(f'上轮结论={state.last_answer_summary}')
-    if state.resolved_facts:
-        parts.append(f'已确认事实={"；".join(state.resolved_facts[:3])}')
-    if state.open_questions:
-        parts.append(f'待解决={"；".join(state.open_questions[:2])}')
-    return '；'.join(parts) if parts else None
+def _looks_like_follow_up(query: str, state=None) -> bool:
+    return looks_like_follow_up(query, state, follow_up_hints=FOLLOW_UP_HINTS)
 
 
 def _build_session_augmented_query(query: str, state) -> tuple[str, str | None]:
-    conversation_summary = _build_conversation_summary(state)
-    if state is None:
-        return query, conversation_summary
-
-    explicit_entities = _extract_entity_candidates(query)
-    explicit_metrics = extract_metric_candidates(query)
-    explicit_time_refs = extract_time_refs(query)
-    follow_up = _looks_like_follow_up(query)
-    additions: list[str] = []
-
-    if (follow_up or not explicit_entities) and state.entities and not explicit_entities:
-        additions.extend(state.entities[:4])
-    if (follow_up or not explicit_metrics) and state.metrics and not explicit_metrics:
-        additions.extend(state.metrics[:3])
-    if follow_up and state.time_refs and not explicit_time_refs:
-        additions.extend(state.time_refs[:3])
-
-    if not additions:
-        return query, conversation_summary
-
-    unique_additions: list[str] = []
-    lowered_query = query.lower()
-    for item in additions:
-        if item.lower() in lowered_query or item in unique_additions:
-            continue
-        unique_additions.append(item)
-    if not unique_additions:
-        return query, conversation_summary
-    return f"{query} {' '.join(unique_additions)}", conversation_summary
+    frame = build_query_frame(
+        query,
+        state,
+        extract_entities=_extract_entity_candidates,
+        extract_titles=_extract_title_candidates,
+        extract_metrics=extract_metric_candidates,
+        extract_time_refs=extract_time_refs,
+        follow_up_hints=FOLLOW_UP_HINTS,
+        summary_hints=SUMMARY_HINTS,
+        fact_hints=FACT_HINTS,
+        figure_hints=FIGURE_HINTS,
+    )
+    return frame.resolved_query, frame.conversation_summary
 
 
 def _content_priority(hit: SearchHit) -> int:
@@ -471,10 +438,23 @@ def main() -> None:
             clear_conversation_state(settings.session_dir, args.session_id)
         session_state = load_conversation_state(settings.session_dir, args.session_id)
 
-    retrieval_query, conversation_summary = _build_session_augmented_query(args.query, session_state)
-    session_entities = session_state.entities if session_state is not None else None
-    preferred_time_refs = extract_time_refs(args.query) or (session_state.time_refs if session_state is not None and _looks_like_follow_up(args.query) else None)
-    preferred_metrics = extract_metric_candidates(args.query) or (session_state.metrics if session_state is not None and _looks_like_follow_up(args.query) else None)
+    query_frame = build_query_frame(
+        args.query,
+        session_state,
+        extract_entities=_extract_entity_candidates,
+        extract_titles=_extract_title_candidates,
+        extract_metrics=extract_metric_candidates,
+        extract_time_refs=extract_time_refs,
+        follow_up_hints=FOLLOW_UP_HINTS,
+        summary_hints=SUMMARY_HINTS,
+        fact_hints=FACT_HINTS,
+        figure_hints=FIGURE_HINTS,
+    )
+    retrieval_query = query_frame.resolved_query
+    conversation_summary = query_frame.conversation_summary
+    session_entities = query_frame.entities or None
+    preferred_time_refs = query_frame.time_refs or None
+    preferred_metrics = query_frame.metrics or None
     hits, rewrite_plan = _retrieve_hits(retrieval_query, store, bm25, settings, top_k, category, embedder, query_rewriter, extra_entities=session_entities, preferred_time_refs=preferred_time_refs, preferred_metrics=preferred_metrics)
 
     if not hits and category is not None:
@@ -497,23 +477,14 @@ def main() -> None:
     answer = generator.answer(query=args.query, hits=hits, conversation_summary=conversation_summary)
 
     if args.session_id:
-        entities = _extract_entity_candidates(args.query)
-        metrics = extract_metric_candidates(args.query)
-        time_refs = extract_time_refs(args.query)
-        if not entities and session_state is not None and _looks_like_follow_up(args.query):
-            entities = session_state.entities
-        if not metrics and session_state is not None and _looks_like_follow_up(args.query):
-            metrics = session_state.metrics
-        if not time_refs and session_state is not None and _looks_like_follow_up(args.query):
-            time_refs = session_state.time_refs
         updated_state = merge_state(
             session_state,
             session_id=args.session_id,
             category=category,
             query=args.query,
-            entities=entities,
-            metrics=metrics,
-            time_refs=time_refs,
+            entities=query_frame.entities,
+            metrics=query_frame.metrics,
+            time_refs=query_frame.time_refs,
             answer=answer,
         )
         save_conversation_state(settings.session_dir, updated_state)
